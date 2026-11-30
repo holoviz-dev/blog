@@ -61,7 +61,7 @@ If you maintain a Docker image or a JupyterHub deployment that ships Panel, plea
 
 All of these reports reached us within about a week of each other. The vulnerabilities themselves are embarrassing for us, but the reports are a good sign: more people are looking closely at open source code, increasingly with the help of AI tools, and they took the trouble to report what they found privately so we could fix it first. We would much rather hear about these issues this way than from an attack.
 
-It also told us that we can't rely on outside reports to find these problems. We have started a security audit of all HoloViz packages using Fable, and we are enabling automated security reviews powered by Kilo on our repositories, so that changes are checked for issues like these before they are merged. We expect the audit to turn up more issues, and we will fix and disclose them the same way.
+It also told us that we can't rely on outside reports to find these problems. Before this release we ran a security audit of all HoloViz packages using Fable, and it found no further vulnerabilities beyond the ones fixed here. We are also enabling automated security reviews powered by Kilo on our repositories, so that changes are checked for issues like these before they are merged. If anything else turns up, we will fix and disclose it the same way.
 
 ## Thanks
 
