@@ -49,6 +49,12 @@ Releases older than 1.9 won't be patched. All three versions are on PyPI and con
 
 If you maintain a Docker image or a JupyterHub deployment that ships Panel, please rebuild it with one of these versions. We've already contacted the maintainers of several widely used images and are opening pull requests against them.
 
+## What we're doing about it
+
+All of these reports reached us within about a week of each other. That's a little embarrassing for us, but it's also a good sign: more people are looking closely at open source code, increasingly with the help of AI tools, and they took the trouble to report what they found privately so we could fix it first. We would much rather hear about these issues this way than from an attack.
+
+It also told us that we can't rely on outside reports to find these problems. We have started a security audit of all HoloViz packages using Fable, and we are enabling automated security reviews powered by Kilo on our repositories, so that changes are checked for issues like these before they are merged. We expect the audit to turn up more issues, and we will fix and disclose them the same way.
+
 ## Thanks
 
 Thanks to @folbricht-ant at Anthropic, whose report on the Jupyter extension was found with Claude and came with a full reproduction, and to Bin Luo (UESTC), who independently reported the same issue a few days later. Thanks also to @NotAFlightRisk and @gistrec for the `Str` pane and OAuth reports. All of these were reported privately, which gave us time to ship the fixes before the details went public.
