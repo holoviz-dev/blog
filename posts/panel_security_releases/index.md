@@ -1,12 +1,12 @@
 ---
 title: "Security releases: Panel 1.11.2, 1.10.2, 1.9.6 and Lumen 1.4.1"
 date: "2026-12-01"
-description: "Fixes for four security issues in Panel and Lumen, including a High-severity issue in a Jupyter extension that is on by default wherever Panel is installed alongside Jupyter, and code execution through YAML specs in Lumen. Upgrade, or apply the workarounds."
+description: "Fixes for ten security issues in Panel and Lumen, including a High-severity issue in a Jupyter extension that is on by default wherever Panel is installed alongside Jupyter, and code execution through YAML specs in Lumen. Upgrade, or apply the workarounds."
 author: "Philipp Rudiger"
 categories: [release, panel, lumen, security]
 ---
 
-Today we released Panel 1.11.2, 1.10.2 and 1.9.6, and Lumen 1.4.1. They fix four security issues that were reported to us privately over the past week. Two of them are serious enough that I'd like everyone affected to act on them today: anyone who runs Jupyter with Panel installed, and anyone who serves Lumen dashboards or Lumen AI.
+Today we released Panel 1.11.2, 1.10.2 and 1.9.6, and Lumen 1.4.1. They fix four security issues that were reported to us privately over the past week, and six more that our own security audit found. Two of them are serious enough that I'd like everyone affected to act on them today: anyone who runs Jupyter with Panel installed, and anyone who serves Lumen dashboards or Lumen AI.
 
 ## The Jupyter preview extension
 
@@ -44,6 +44,17 @@ Lumen parsed dashboard specifications with PyYAML's full loader, which can const
 
 Lumen 1.4.1 parses specs and auth mappings with PyYAML's safe loader, so tags that construct Python objects are rejected. If you can't upgrade straight away, don't serve dashboards with `config.editable: true` to untrusted users, and don't expose Lumen AI to untrusted users or untrusted data, which we do not recommend anyway.
 
+## Issues found by our audit
+
+Our security audit with Fable, described below, found six more issues in Panel. All are of medium severity, and all are fixed in 1.11.2, 1.10.2 and 1.9.6.
+
+- When the session info endpoint was enabled with `--rest-session-info` or `session_history`, it listed session ids without authentication, and Panel did not check that a session belonged to the user connecting to it ([GHSA-4v47-xr5g-phqc](https://github.com/holoviz/panel/security/advisories/GHSA-4v47-xr5g-phqc)). Sessions are now bound to the user who created them and the endpoint requires authentication. On 1.9.6 the endpoint requires a login but not admin rights, so upgrade to 1.10.2 or 1.11.2 for the full fix.
+- With `--oauth-refresh-tokens` and guest access enabled, another user's OAuth tokens could leak or be swapped in through `user_data` ([GHSA-8w8m-vpcr-jfr7](https://github.com/holoviz/panel/security/advisories/GHSA-8w8m-vpcr-jfr7)). Tokens are now bound to the user they were issued for.
+- Apps that sync a DataFrame or Array parameter to the URL with `pn.state.location.sync` loaded a server file named in the URL ([GHSA-f4hp-c7jm-p858](https://github.com/holoviz/panel/security/advisories/GHSA-f4hp-c7jm-p858)). That exposed existing data files, and a pickle file already on the server at a known path would run code when loaded. URL values are no longer treated as file paths.
+- A crafted path let `FileSelector` list directories outside its `root_directory` ([GHSA-44cr-qc94-4g5q](https://github.com/holoviz/panel/security/advisories/GHSA-44cr-qc94-4g5q)).
+- The error message shown when a function-served app failed rendered the exception text as HTML, which allowed reflected cross-site scripting through a crafted link ([GHSA-2qjx-pj4r-pgfg](https://github.com/holoviz/panel/security/advisories/GHSA-2qjx-pj4r-pgfg)). Error text is now shown as plain text, and `Alert` has a new `escape` option.
+- An unsigned `is_guest` cookie could replace a logged-in user's identity, which could get past an `authorize_callback` that blocks specific users ([GHSA-gfgq-cv3v-p4wc](https://github.com/holoviz/panel/security/advisories/GHSA-gfgq-cv3v-p4wc)). The cookie is now signed.
+
 ## Which version to install
 
 Panel 1.10 and later require Python 3.12, so we patched three release lines:
@@ -59,9 +70,9 @@ If you maintain a Docker image or a JupyterHub deployment that ships Panel, plea
 
 ## What we're doing about it
 
-All of these reports reached us within about a week of each other. The vulnerabilities themselves are embarrassing for us, but the reports are a good sign: more people are looking closely at open source code, increasingly with the help of AI tools, and they took the trouble to report what they found privately so we could fix it first. We would much rather hear about these issues this way than from an attack.
+The four outside reports reached us within about a week of each other. The vulnerabilities themselves are embarrassing for us, but the reports are a good sign: more people are looking closely at open source code, increasingly with the help of AI tools, and they took the trouble to report what they found privately so we could fix it first. We would much rather hear about these issues this way than from an attack.
 
-It also told us that we can't rely on outside reports to find these problems. Before this release we ran a security audit of all HoloViz packages using Fable, and it found no further vulnerabilities beyond the ones fixed here. We are also enabling automated security reviews powered by Kilo on our repositories, so that changes are checked for issues like these before they are merged. If anything else turns up, we will fix and disclose it the same way.
+It also told us that we can't rely on outside reports to find these problems. Before this release we ran a security audit of all HoloViz packages using Fable. It found the six issues listed above, which are fixed in these releases. We are also enabling automated security reviews powered by Kilo on our repositories, so that changes are checked for issues like these before they are merged. If anything else turns up, we will fix and disclose it the same way.
 
 ## Thanks
 
