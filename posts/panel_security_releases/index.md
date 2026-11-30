@@ -42,7 +42,7 @@ Panel's OAuth login accepted a callback with an empty `state` parameter, which a
 
 Lumen parsed dashboard specifications with PyYAML's full loader, which can construct arbitrary Python objects from tags in the YAML. **Anyone who could change a spec that Lumen loads could run code on the server**, as the server's user and with access to its data source credentials and LLM keys. That includes viewers of a dashboard served with `config.editable: true`, Lumen AI users editing a generated spec, and YAML that an LLM produces after a prompt injection through an uploaded file or document, even with code execution disabled. Lumen's YAML auth mapping file was parsed the same way. We rate this High, and the details are in [GHSA-w949-xvvf-fg5p](https://github.com/holoviz/lumen/security/advisories/GHSA-w949-xvvf-fg5p).
 
-Lumen 1.4.1 parses specs and auth mappings with PyYAML's safe loader, so tags that construct Python objects are rejected. If you can't upgrade straight away, don't serve dashboards with `config.editable: true` to untrusted users, and don't expose Lumen AI to untrusted users or untrusted data.
+Lumen 1.4.1 parses specs and auth mappings with PyYAML's safe loader, so tags that construct Python objects are rejected. If you can't upgrade straight away, don't serve dashboards with `config.editable: true` to untrusted users, and don't expose Lumen AI to untrusted users or untrusted data, which we do not recommend anyway.
 
 ## Which version to install
 
