@@ -1,12 +1,12 @@
 ---
-title: "Panel security releases: 1.11.2, 1.10.2 and 1.9.6"
+title: "Security releases: Panel 1.11.2, 1.10.2, 1.9.6 and Lumen 1.4.1"
 date: "2026-12-01"
-description: "Three security fixes, including a High-severity issue in a Jupyter extension that is on by default wherever Panel is installed alongside Jupyter. Upgrade, or disable the extension."
+description: "Fixes for four security issues in Panel and Lumen, including a High-severity issue in a Jupyter extension that is on by default wherever Panel is installed alongside Jupyter, and code execution through YAML specs in Lumen. Upgrade, or apply the workarounds."
 author: "Philipp Rudiger"
-categories: [release, panel, security]
+categories: [release, panel, lumen, security]
 ---
 
-Today we released Panel 1.11.2, 1.10.2 and 1.9.6. They fix three security issues that were reported to us privately over the past week. One of them is serious enough that I'd like everyone who runs Jupyter with Panel installed to act on it today, either by upgrading or by turning off a single extension.
+Today we released Panel 1.11.2, 1.10.2 and 1.9.6, and Lumen 1.4.1. They fix four security issues that were reported to us privately over the past week. Two of them are serious enough that I'd like everyone affected to act on them today: anyone who runs Jupyter with Panel installed, and anyone who serves Lumen dashboards or Lumen AI.
 
 ## The Jupyter preview extension
 
@@ -38,6 +38,12 @@ The `Str` pane rendered its text as HTML without escaping it, so untrusted text 
 
 Panel's OAuth login accepted a callback with an empty `state` parameter, which allowed login cross-site request forgery: an attacker could sign a victim into the attacker's own account ([GHSA-3349-j265-r4mf](https://github.com/holoviz/panel/security/advisories/GHSA-3349-j265-r4mf)). The login now rejects those callbacks.
 
+## Lumen: code execution through YAML specs
+
+Lumen parsed dashboard specifications with PyYAML's full loader, which can construct arbitrary Python objects from tags in the YAML. **Anyone who could change a spec that Lumen loads could run code on the server**, as the server's user and with access to its data source credentials and LLM keys. That includes viewers of a dashboard served with `config.editable: true`, Lumen AI users editing a generated spec, and YAML that an LLM produces after a prompt injection through an uploaded file or document, even with code execution disabled. Lumen's YAML auth mapping file was parsed the same way. We rate this High, and the details are in [GHSA-w949-xvvf-fg5p](https://github.com/holoviz/lumen/security/advisories/GHSA-w949-xvvf-fg5p).
+
+Lumen 1.4.1 parses specs and auth mappings with PyYAML's safe loader, so tags that construct Python objects are rejected. If you can't upgrade straight away, don't serve dashboards with `config.editable: true` to untrusted users, and don't expose Lumen AI to untrusted users or untrusted data.
+
 ## Which version to install
 
 Panel 1.10 and later require Python 3.12, so we patched three release lines:
@@ -45,7 +51,9 @@ Panel 1.10 and later require Python 3.12, so we patched three release lines:
 - Python 3.12 or newer: **1.11.2**, or 1.10.2 if you're pinned to 1.10
 - Python 3.10 or 3.11: **1.9.6**
 
-Releases older than 1.9 won't be patched. All three versions are on PyPI and conda-forge now. The Anaconda defaults channel will follow later. Until it does, defaults users should apply the workaround above.
+For Lumen, install **1.4.1**, which requires Python 3.11 or newer.
+
+Panel releases older than 1.9 won't be patched. All of these versions are on PyPI now, and on conda-forge as the builds complete. The Anaconda defaults channel will follow later. Until it does, defaults users should apply the workaround above.
 
 If you maintain a Docker image or a JupyterHub deployment that ships Panel, please rebuild it with one of these versions. We've already contacted the maintainers of several widely used images and are opening pull requests against them.
 
@@ -57,6 +65,6 @@ It also told us that we can't rely on outside reports to find these problems. We
 
 ## Thanks
 
-Thanks to @folbricht-ant at Anthropic, whose report on the Jupyter extension was found with Claude and came with a full reproduction, and to Bin Luo (UESTC), who independently reported the same issue a few days later. Thanks also to @NotAFlightRisk and @gistrec for the `Str` pane and OAuth reports. All of these were reported privately, which gave us time to ship the fixes before the details went public.
+Thanks to @folbricht-ant at Anthropic, whose report on the Jupyter extension was found with Claude and came with a full reproduction, and to Bin Luo (UESTC), who independently reported the same issue a few days later. Thanks also to @NotAFlightRisk and @gistrec for the `Str` pane and OAuth reports, and to Dilanka Kaushal Hewage (@r3vpwnx) for the Lumen report. All of these were reported privately, which gave us time to ship the fixes before the details went public.
 
 If you have questions about whether a deployment is affected, reply on [Discourse](https://discourse.holoviz.org), or report privately through GitHub's private vulnerability reporting (see our [security policy](https://github.com/holoviz/panel/security/policy)).
