@@ -1,5 +1,5 @@
 ---
-title: "Panel 1.11.2, 1.10.2 and 1.9.6: security fixes for the Jupyter preview extension, the Str pane and OAuth login"
+title: "Panel security releases: 1.11.2, 1.10.2 and 1.9.6"
 date: "2026-12-01"
 description: "Three security fixes, including a High-severity issue in a Jupyter extension that is on by default wherever Panel is installed alongside Jupyter. Upgrade, or disable the extension."
 author: "Philipp Rudiger"
@@ -12,9 +12,9 @@ Today we released Panel 1.11.2, 1.10.2 and 1.9.6. They fix three security issues
 
 Panel ships a Jupyter server extension, `panel.io.jupyter_server_extension`, which powers the Panel preview in JupyterLab. Jupyter loads it automatically whenever Panel is installed in the same environment as Jupyter Server. That includes environments where Panel comes in as a dependency of HoloViews or hvPlot, and many distributions and hub images, so you may have it even if you never installed Panel yourself.
 
-In Panel 1.0.0 through 1.11.1, the extension's preview endpoint handled the requested path unsafely and did not protect itself against requests started by other websites. **A user who is logged in to a Jupyter server and visits a malicious page could have code run on that server**, as their own user and with access to the server's environment variables. That covers JupyterLab, Notebook 7 and JupyterHub single-user servers wherever Panel is installed in the server environment. Panel installed only in a kernel environment is not affected. We rate this High (CVSS 8.8), and the details are in [GHSA-4jp4-79rh-q63h](https://github.com/holoviz/panel/security/advisories/GHSA-4jp4-79rh-q63h).
+In Panel 1.0.0 through 1.11.1, the extension's preview endpoint handled the requested path unsafely and did not protect itself against requests started by other websites. **A user who is logged in to a Jupyter server and clicks a malicious link, or visits a page that redirects them, could have code run on that server**, as their own user and with access to the server's environment variables. That covers JupyterLab, Notebook 7 and JupyterHub single-user servers wherever Panel is installed in the server environment. Panel installed only in a kernel environment is not affected. We rate this High (CVSS 8.8), and the details are in [GHSA-4jp4-79rh-q63h](https://github.com/holoviz/panel/security/advisories/GHSA-4jp4-79rh-q63h).
 
-Exploiting this takes more than a vulnerable install. The user has to be logged in to the Jupyter server in their browser at the time, and has to visit a page the attacker controls, and the attacker has to know the server's address. That address is predictable for a default local server, such as `http://localhost:8888`. A JupyterHub or cloud deployment sits on its own domain, so it is only exposed to an attacker who knows or can find that address. Once they have it, a single link can reach any logged-in user of the hub, so hub operators should still treat this as urgent.
+Exploiting this takes more than a vulnerable install. The user has to be logged in to the Jupyter server in their browser at the time, and has to click the attacker's link or visit a page they control, and the attacker has to know the server's address. That address is predictable for a default local server, such as `http://localhost:8888`. A JupyterHub or cloud deployment sits on its own domain, so it is only exposed to an attacker who knows or can find that address. Once they have it, a single link can reach any logged-in user of the hub, so hub operators should still treat this as urgent.
 
 To check whether a server is affected, run this in the environment that runs Jupyter:
 
