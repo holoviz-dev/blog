@@ -64,7 +64,7 @@ Panel 1.10 and later require Python 3.12, so we patched three release lines:
 
 For Lumen, install **1.4.1**, which requires Python 3.11 or newer.
 
-Panel releases older than 1.9 won't be patched. All of these versions are on PyPI now, and on conda-forge as the builds complete. The Anaconda defaults channel will follow later. Until it does, defaults users should apply the workaround above.
+Panel releases older than 1.9 won't be patched. All of these versions are on PyPI now, and on conda-forge as the builds complete. Packages on the Anaconda defaults channel will follow, but we don't have a date yet. Until they are available, defaults users should install from PyPI or conda-forge, or apply the workarounds above.
 
 If you maintain a Docker image or a JupyterHub deployment that ships Panel, please rebuild it with one of these versions. We've already contacted the maintainers of several widely used images and are opening pull requests against them.
 
