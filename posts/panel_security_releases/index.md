@@ -8,6 +8,16 @@ categories: [release, panel, lumen, security]
 
 Today we released Panel 1.11.2, 1.10.2 and 1.9.6, and Lumen 1.4.1. They fix four security issues that were reported to us privately over the past week, and six more that our own security audit found. Two of them are serious enough that I'd like everyone affected to act on them today: anyone who runs Jupyter with Panel installed, and anyone who serves Lumen dashboards or Lumen AI.
 
+## Are you affected?
+
+You are affected if any of the following applies to you:
+
+- **Jupyter (High severity):** Panel 1.0.0 or later is installed in the environment that runs Jupyter Server, JupyterLab, Notebook 7 or a JupyterHub single-user server, including as a dependency of HoloViews or hvPlot. Check with `jupyter server extension list 2>&1 | grep -i panel`.
+- **Panel apps you serve** with `panel serve`, `pn.serve` or the FastAPI integration, if they use any of: Panel's built-in OAuth login; guest access together with `--oauth-refresh-tokens`; `pn.state.location.sync` on DataFrame or Array parameters; `FileSelector`; `Str` panes showing text from users or other untrusted sources; function-served apps or `--dev`/`--autoreload` in production; the `/session_info` endpoint; or an `authorize_callback` that denies specific users rather than allowing specific users.
+- **Lumen:** dashboards served with `config.editable: true`, or Lumen AI exposed to untrusted users or untrusted data.
+
+You are not affected by the Jupyter issue if Panel is installed only in a kernel environment. Static exports and apps running in the browser with Pyodide have no Panel server. Of these issues, only the `Str` pane one can affect them, when it shows untrusted text. Each advisory has a "You are affected when" section that lists the exact conditions, and the security review skill described below checks them for you.
+
 ## The Jupyter preview extension
 
 Panel ships a Jupyter server extension, `panel.io.jupyter_server_extension`, which powers the Panel preview in JupyterLab. Jupyter loads it automatically whenever Panel is installed in the same environment as Jupyter Server. That includes environments where Panel comes in as a dependency of HoloViews or hvPlot, and many distributions and hub images, so you may have it even if you never installed Panel yourself.
@@ -48,12 +58,12 @@ Lumen 1.4.1 parses specs and auth mappings with PyYAML's safe loader, so tags th
 
 Our security audit with Fable, described below, found six more issues in Panel. All are of medium severity, and all are fixed in 1.11.2, 1.10.2 and 1.9.6.
 
-- When the session info endpoint was enabled with `--rest-session-info` or `session_history`, it listed session ids without authentication, and Panel did not check that a session belonged to the user connecting to it ([GHSA-4v47-xr5g-phqc](https://github.com/holoviz/panel/security/advisories/GHSA-4v47-xr5g-phqc)). Sessions are now bound to the user who created them and the endpoint requires authentication. On 1.9.6 the endpoint requires a login but not admin rights, so upgrade to 1.10.2 or 1.11.2 for the full fix.
-- With `--oauth-refresh-tokens` and guest access enabled, another user's OAuth tokens could leak or be swapped in through `user_data` ([GHSA-8w8m-vpcr-jfr7](https://github.com/holoviz/panel/security/advisories/GHSA-8w8m-vpcr-jfr7)). Tokens are now bound to the user they were issued for.
-- Apps that sync a DataFrame or Array parameter to the URL with `pn.state.location.sync` loaded a server file named in the URL ([GHSA-f4hp-c7jm-p858](https://github.com/holoviz/panel/security/advisories/GHSA-f4hp-c7jm-p858)). That exposed existing data files, and a pickle file already on the server at a known path would run code when loaded. URL values are no longer treated as file paths.
+- When the `/session_info` endpoint was enabled with `--rest-session-info`, a non-zero `session_history` or `session_info=True` on the FastAPI server, it listed live session ids without authentication. Since session ids are unsigned by default and sessions were not bound to a user, another user could attach to those sessions ([GHSA-4v47-xr5g-phqc](https://github.com/holoviz/panel/security/advisories/GHSA-4v47-xr5g-phqc)). Sessions are now bound to the user who created them and the endpoint requires authentication. On 1.9.6 the endpoint requires a login but not admin rights, so upgrade to 1.10.2 or 1.11.2 for the full fix.
+- On servers using built-in OAuth with both `--oauth-refresh-tokens` and guest access (`--oauth-optional` or `--oauth-guest-endpoints`), another user's refreshed tokens could be obtained through `user_data` ([GHSA-8w8m-vpcr-jfr7](https://github.com/holoviz/panel/security/advisories/GHSA-8w8m-vpcr-jfr7)). Without an OAuth encryption key the tokens could be read, and with one they could be used inside the attacker's guest session. Tokens are now bound to the user they were issued for.
+- In Panel 1.3.0 and later, apps that sync a DataFrame or Array parameter to the URL with `pn.state.location.sync` loaded a server file named in the URL ([GHSA-f4hp-c7jm-p858](https://github.com/holoviz/panel/security/advisories/GHSA-f4hp-c7jm-p858)). That exposed existing data files, and a pickle file already on the server at a known path would run code when loaded. URL values are no longer treated as file paths.
 - A crafted path let `FileSelector` list directories outside its `root_directory` ([GHSA-44cr-qc94-4g5q](https://github.com/holoviz/panel/security/advisories/GHSA-44cr-qc94-4g5q)).
-- The error message shown when a function-served app failed rendered the exception text as HTML, which allowed reflected cross-site scripting through a crafted link ([GHSA-2qjx-pj4r-pgfg](https://github.com/holoviz/panel/security/advisories/GHSA-2qjx-pj4r-pgfg)). Error text is now shown as plain text, and `Alert` has a new `escape` option.
-- An unsigned `is_guest` cookie could replace a logged-in user's identity, which could get past an `authorize_callback` that blocks specific users ([GHSA-gfgq-cv3v-p4wc](https://github.com/holoviz/panel/security/advisories/GHSA-gfgq-cv3v-p4wc)). The cookie is now signed.
+- The error message shown when a function-served app, or a script app served with `--dev` or `--autoreload`, raised an exception rendered the exception text as HTML, which allowed reflected cross-site scripting through a crafted link ([GHSA-2qjx-pj4r-pgfg](https://github.com/holoviz/panel/security/advisories/GHSA-2qjx-pj4r-pgfg)). Error text is now shown as plain text, and `Alert` has a new `escape` option.
+- A logged-in user could set an unsigned `is_guest` cookie to be treated as `guest`, even on servers where guest access is not enabled, which could get past an `authorize_callback` that denies specific users ([GHSA-gfgq-cv3v-p4wc](https://github.com/holoviz/panel/security/advisories/GHSA-gfgq-cv3v-p4wc)). The cookie is now signed.
 
 ## Which version to install
 
