@@ -68,6 +68,8 @@ Panel releases older than 1.9 won't be patched. All of these versions are on PyP
 
 If you maintain a Docker image or a JupyterHub deployment that ships Panel, please rebuild it with one of these versions. We've already contacted the maintainers of several widely used images and are opening pull requests against them.
 
+To check your own apps, we've published a [security review skill](https://github.com/holoviz-dev/holoviz-skills/tree/main/developing-with-holoviz/skills/security-review) in holoviz-skills. It walks a coding agent through your Panel or Lumen app and its deployment configuration, reports which of these issues apply, and tells you how to fix them. It ships with the other HoloViz skills, so you can [install it](https://github.com/holoviz-dev/holoviz-skills#installation) with `uvx holoviz-skills install developing`.
+
 ## What we're doing about it
 
 The four outside reports reached us within about a week of each other. The vulnerabilities themselves are embarrassing for us, but the reports are a good sign: more people are looking closely at open source code, increasingly with the help of AI tools, and they took the trouble to report what they found privately so we could fix it first. We would much rather hear about these issues this way than from an attack.
