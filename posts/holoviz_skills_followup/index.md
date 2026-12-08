@@ -1,6 +1,6 @@
 ---
 title: "HoloViz Skills: building on what we learned"
-date: "2026-11-12"
+date: "2026-12-18"
 description: "How HoloViz Skills has evolved, with broader guidance, practical checks, and better tools for evaluating AI-generated code"
 author:
   - name: "Isaiah Akorita"
