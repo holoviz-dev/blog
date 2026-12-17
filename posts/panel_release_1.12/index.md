@@ -4,12 +4,12 @@ date: "2026-12-22" # TODO(Philipp): set to the date 1.12.0 final is published
 description: "Bookmark pages in a Panel app, keep sessions on one server worker and offer code completions from Python with Panel 1.12."
 author: "Philipp Rudiger"
 categories: [release, panel]
-image: "images/routing_list.png" # TODO(Philipp): pick or make the lead image
+image: "images/customers.png" # TODO(Philipp): pick or make the lead image
 aliases:
   - ../../panel_1.12.html
 ---
 
-<img src="./images/routing_list.png" alt="Customers table with a navigation rail for Customers and Settings." width="100%"></img>
+<img src="./images/customers.png" alt="A customer table with a navigation rail to filter by plan and a command palette in the header." width="100%"></img>
 
 ## What is Panel?
 
@@ -17,7 +17,7 @@ aliases:
 
 ## New Release!
 
-We are happy to announce Panel 1.12.0 and [panel-material-ui](https://panel-material-ui.holoviz.org/) 0.18! Suppose you want to show a colleague the details for Globex in the app above. Instead of sending them a link to the app and telling them which row to click, you can now **send them a link to Globex**. They can reload the page, bookmark it and use Back and Forward to retrace their steps.
+We are happy to announce Panel 1.12.0 and [panel-material-ui](https://panel-material-ui.holoviz.org/) 0.18! In Panel 1.12 you can send a colleague a link straight to Globex's page in your app. They can bookmark it, reload it and use Back and Forward to retrace their steps.
 
 We've also changed how Panel routes sessions when you run multiple server processes, and fixed cases where two callbacks running at once could interfere with each other. In a chat app, you can now queue follow-up questions while the first answer is still streaming.
 
@@ -27,127 +27,145 @@ Many thanks to @philippjfr, @hoxbro, @Adithya6721, @AaryanRS, @chetansoni1569, @
 
 <hr>
 
-Install Panel with `conda install panel` or `pip install panel`. To try all the examples below, including the Material components and the new reactive features in Param, use `pip install -U panel panel-material-ui param pandas`. Panel 1.12 requires Param 2.5 or later and supports panel-material-ui 0.16.6 through 0.18.x. We tested the examples with development builds of Panel 1.12 and Param 2.6 and with panel-material-ui 0.18.0rc10.
+Install Panel with `conda install panel` or `pip install panel`. To run the Python snippets below, use `pip install -U "panel>=1.12.0rc4" "panel-material-ui>=0.18.0rc10" "param>=2.6.0b1" pandas`. Panel 1.12 requires Param 2.5 or later and supports panel-material-ui 0.16.6 through 0.18.x. We tested the examples with development builds of Panel 1.12 and Param 2.6 and with panel-material-ui 0.18.0rc10. The change to how Panel routes sessions across workers landed after 1.12.0rc4.
+
+<!-- TODO(Philipp): Switch the install command to final versions as each package ships and drop the rc4 note. -->
 
 <hr>
 
 ## Multi-page apps with URL routing
 
-Until now, `pn.state.location.sync` could keep filters in the query string, but it couldn't put the page you were looking at in the URL path. **`Location.sync_path`** maps parameters to the part of the path below the app's route ([#9209](https://github.com/holoviz/panel/pull/9209)). In the example below, `/routing/customers/globex` sets `view` to `'customers'` and `customer` to `'globex'`. Changing either parameter updates the URL.
-
-Here is a small customer app built with the new [`NavigationRail`](https://panel-material-ui.holoviz.org/reference/menus/NavigationRail.html) and [`Table`](https://panel-material-ui.holoviz.org/reference/panes/Table.html) from panel-material-ui 0.18. The rail switches between views, and clicking a row opens the customer's page at `/routing/customers/<id>`:
+You could already use `pn.state.location.sync` to keep filters in the query string. With [`sync_path`](https://github.com/holoviz/panel/pull/9209), opening `/routing/customers/globex` sets `view` to `'customers'` and `customer` to `'globex'`, and changing either parameter updates the URL.
 
 ```python
 import panel as pn
 import param
 
 pn.extension()
+location = pn.state.location
 
-CUSTOMERS = [
-    {'id': 'acme', 'name': 'Acme Corp', 'plan': 'Enterprise', 'seats': 120, 'renewal': '2027-03-01'},
-    {'id': 'globex', 'name': 'Globex', 'plan': 'Team', 'seats': 18, 'renewal': '2027-01-15'},
-    {'id': 'initech', 'name': 'Initech', 'plan': 'Team', 'seats': 25, 'renewal': '2026-12-31'},
-    {'id': 'umbrella', 'name': 'Umbrella', 'plan': 'Enterprise', 'seats': 340, 'renewal': '2027-06-30'},
-]
-VIEWS = ['customers', 'settings']
+
+def button(label, path):
+    return pn.ui.Button(label=label, on_click=lambda event: location.navigate(path))
 
 
 class Route(param.Parameterized):
-    view = param.Selector(objects=VIEWS)
-    customer = param.String(default='')
+    view = param.Selector(objects=['customers', 'settings'])
+    customer = param.Selector(objects=['', 'globex'])
+
+    @param.depends('view', 'customer')
+    def page(self):
+        if self.view == 'settings':
+            return '## Settings'
+        if self.customer:
+            return '## Globex\nTeam plan, 18 seats'
+        return '## Customers\nChoose a customer to see their plan.'
 
 
 route = Route()
-pn.state.location.sync_path(route, '/{view}/{customer}')
+location.sync_path(route, '/{view}/{customer}')
 
-rail = pn.ui.NavigationRail(
-    items=[
-        {'label': 'Customers', 'icon': 'group', 'badge': len(CUSTOMERS)},
-        {'label': 'Settings', 'icon': 'settings'},
-    ],
-    active=VIEWS.index(route.view),
-)
-rail.param.watch(lambda e: route.param.update(view=VIEWS[e.new], customer=''), 'active')
-route.param.watch(lambda e: rail.param.update(active=VIEWS.index(e.new)), 'view')
-
-table = pn.ui.Table(
-    CUSTOMERS,
-    columns=[
-        {'key': 'name', 'label': 'Customer', 'kind': 'person', 'width': '2fr'},
-        {'key': 'plan', 'label': 'Plan', 'kind': 'chip'},
-        {'key': 'seats', 'label': 'Seats', 'kind': 'number'},
-        {'key': 'renewal', 'label': 'Renewal', 'kind': 'date'},
-    ],
-    row_key='id',
-    clickable=True,
-    searchable=True,
-)
-table.on_click(lambda customer: pn.state.location.navigate(f'/customers/{customer}'))
-
-
-def page(view, customer):
-    if view == 'settings':
-        return pn.ui.Typography('Settings', variant='h5')
-    record = next((c for c in CUSTOMERS if c['id'] == customer), None)
-    if record is None:
-        return table
-    return pn.ui.Column(
-        pn.ui.Breadcrumbs(items=[
-            {'label': 'Customers', 'href': pn.state.location.url('/customers')},
-            {'label': record['name']},
-        ]),
-        pn.ui.Typography(record['name'], variant='h5'),
-        pn.ui.Typography(f"{record['plan']} plan, {record['seats']} seats, renews {record['renewal']}"),
-    )
-
-
-pn.ui.Page(
-    title='Customers',
-    rail=[rail],
-    main=[pn.bind(page, route.param.view, route.param.customer)],
+pn.ui.Row(
+    button('Customers', '/customers'),
+    button('Globex', '/customers/globex'),
+    button('Settings', '/settings'),
 ).servable()
+pn.ui.Markdown(route.page).servable()
 ```
 
-Save this as `routing.py` and run `panel serve routing.py --subpaths`. Without `--subpaths` the server only knows about `/routing`, so reloading a customer page would give you a 404. From Python, use `pn.serve(app, subpaths=True)`. Try clicking Globex, reloading the page and pressing Back to return to the list.
+Save this as `routing.py` and run `panel serve routing.py --subpaths`. The `--subpaths` flag lets the server find the app when you open a link or reload a page below `/routing`.
 
-<img src="./images/routing_detail.png" alt="Globex customer page with a breadcrumb back to the customer list." width="80%"></img>
+Choose Globex, then Settings. Each call to `navigate` adds one entry to the browser history without reloading the app. Back restores Globex's page, and Forward takes you to Settings again.
 
-*The customer page after clicking a row, at `/routing/customers/globex`.*
-
-`Location.navigate` updates the path and query in a single history entry. The breadcrumb uses `Location.url` to include the app's prefix in the link. For a setting that shouldn't add a history entry, such as a theme, pass `replace=True` to `sync` or `sync_path`. A watcher can check `location.navigating` to tell when the browser is applying a Back or Forward navigation.
-
-Try opening `/routing/missing` in a new tab. Since `view` only accepts `customers` or `settings`, Panel returns a 404 but still renders the app. You can supply an `on_error` callback to show your own message. A `param.String` like `customer` accepts any ID, so it's up to the app to check whether the customer exists.
-
-The [URL guide](https://panel.holoviz.org/en/docs/latest/how_to/state/url.html#sync-the-path) and [multi-page apps guide](https://panel.holoviz.org/en/docs/latest/how_to/state/multipage.html) cover the details. In the new [tutorial](https://panel.holoviz.org/en/docs/latest/tutorials/intermediate/build_multipage_app.html) you'll give each wind project its own page, with follow-ups on [authentication](https://panel.holoviz.org/en/docs/latest/tutorials/intermediate/add_authentication.html) and [deployment](https://panel.holoviz.org/en/docs/latest/tutorials/intermediate/deploy_your_app.html).
+See the [URL guide](https://panel.holoviz.org/en/docs/latest/how_to/state/url.html#sync-the-path) or [build a multi-page app](https://panel.holoviz.org/en/docs/latest/tutorials/intermediate/build_multipage_app.html) with a page for each wind project.
 
 ## Serving an app with multiple workers
 
-With `panel serve routing.py --subpaths --num-procs 4`, one worker could serve the page and another could open its WebSocket. The second worker had no record of the session, so it could run your app a second time. Panel now routes connections for a session to **the same worker** by default, using the Bokeh session ID and a `panel_worker` cookie ([#9329](https://github.com/holoviz/panel/pull/9329)).
+With `panel serve routing.py --subpaths --num-procs 4`, one worker could serve the page and another could open its WebSocket. The second worker had no record of the session, so it could run your app a second time. Panel now routes connections for a session to the same worker by default, using the Bokeh session ID and a `panel_worker` cookie ([#9329](https://github.com/holoviz/panel/pull/9329)).
 
 Multiple workers require POSIX. To use the previous shared socket, pass `--num-procs-mode shared`. Panel also falls back to shared mode if it handles TLS itself or listens on a Unix socket.
 
 If a reverse proxy publishes `/dashboard` as `/site/report`, the prefix alone used to send you to `/site/dashboard` after login. With `--use-xheaders --use-forwarded-uri`, Panel uses `X-Forwarded-Uri` to return you to `/site/report` ([#9338](https://github.com/holoviz/panel/pull/9338)). Only enable these options behind a [trusted proxy](https://panel.holoviz.org/en/docs/latest/how_to/server/proxy.html#the-proxy-renames-an-app-path) that sets or strips the headers and that clients can't bypass.
 
-## When callbacks overlap
+## Free threading support
 
 <!-- TODO(Philipp): Recheck #9345 (worker context and schedule_task) and #9361 (URL history) before publication. -->
 
 Two people editing a shared widget at nearly the same time could lose an edit, or a watcher could run in the wrong session. The widget's value is still shared, but Panel now queues the edits separately for each session ([#9348](https://github.com/holoviz/panel/pull/9348)). And if a slow bound function finishes after a newer call, its result no longer replaces the newer one ([#9350](https://github.com/holoviz/panel/pull/9350)).
 
-We found a number of these problems while testing on **free-threaded Python**. They can also affect apps using a thread pool on regular Python. Panel now initializes session state once and coordinates `pn.state.onload` callbacks so it doesn't mark the page as loaded while a callback is still running ([#9343](https://github.com/holoviz/panel/pull/9343)). When workers overlap in `pn.io.hold()`, the document stays on hold until the last worker leaves ([#9347](https://github.com/holoviz/panel/pull/9347)).
+We tested these changes on free-threaded Python. They also apply if you use a thread pool on regular Python. Panel now initializes session state once and coordinates `pn.state.onload` callbacks so it doesn't mark the page as loaded while a callback is still running ([#9343](https://github.com/holoviz/panel/pull/9343)). When workers overlap in `pn.io.hold()`, the document stays on hold until the last worker leaves ([#9347](https://github.com/holoviz/panel/pull/9347)).
 
 Custom `pn.cache` hash functions now apply only to the call that supplied them, and concurrent cache misses respect `max_items` ([#9344](https://github.com/holoviz/panel/pull/9344)). A shared component picks up the design of the page rendering it, and two notebooks running at once keep their `display()` output separate. PNG exports take turns using the shared browser ([#9349](https://github.com/holoviz/panel/pull/9349), [#9351](https://github.com/holoviz/panel/pull/9351)).
 
 Param 2.6 also protects watcher registration and changes to references across threads. One thread can now batch or discard events without swallowing another thread's notifications, and `edit_constant(obj)` only allows writes to that object in the thread and task that opened the block ([param#1268](https://github.com/holoviz/param/pull/1268), [param#1269](https://github.com/holoviz/param/pull/1269), [param#1270](https://github.com/holoviz/param/pull/1270), [param#1266](https://github.com/holoviz/param/pull/1266)).
 
-## panel-material-ui 0.18
+## New components
 
-[panel-material-ui 0.18](https://panel-material-ui.holoviz.org/releases.html) adds four components, all available from `pn.ui`:
+<!-- TODO(Philipp): Recheck the four component links and the Tabulator styling guide when the 0.18 docs go live. -->
 
-* [`NavigationRail`](https://panel-material-ui.holoviz.org/reference/menus/NavigationRail.html) shows an app's top-level destinations as a Material 3 rail with badges, sections and per-destination menus. It is made for `Page(rail=...)`, where it can be collapsed to give its width back to the page (Ctrl/Cmd+\\), and it moves into the menu drawer on small screens.
-* [`Table`](https://panel-material-ui.holoviz.org/reference/panes/Table.html) handles search, sorting, paging and selection in the browser for up to a few thousand rows. Cells can contain anything from a chip or avatar to a Panel component. Pass a list of records or a DataFrame supported by Narwhals. For larger datasets or a full spreadsheet editor, use `Tabulator`.
-* [`CommandPalette`](https://panel-material-ui.holoviz.org/reference/menus/CommandPalette.html) opens a `⌘K` / `Ctrl+K` dialog with fuzzy search over grouped commands, and dispatches application keyboard shortcuts to Python.
-* [`Traceback`](https://panel-material-ui.holoviz.org/reference/panes/Traceback.html) shows an exception as an error alert with a collapsible, copyable traceback. More on it below.
+[panel-material-ui 0.18](https://panel-material-ui.holoviz.org/releases.html) adds four components to `pn.ui`. The app at the top of this post uses three of them. Pick a plan in the [`NavigationRail`](https://panel-material-ui.holoviz.org/reference/menus/NavigationRail.html) to filter the [`Table`](https://panel-material-ui.holoviz.org/reference/panes/Table.html), or press Ctrl+K (⌘K on a Mac) and type the plan name in the [`CommandPalette`](https://panel-material-ui.holoviz.org/reference/menus/CommandPalette.html).
+
+```python
+import panel as pn
+
+pn.extension()
+
+customers = [
+    {'name': 'Acme Corp', 'plan': 'Enterprise', 'seats': 120},
+    {'name': 'Globex', 'plan': 'Team', 'seats': 18},
+    {'name': 'Initech', 'plan': 'Team', 'seats': 25},
+    {'name': 'Umbrella', 'plan': 'Enterprise', 'seats': 340},
+]
+items = [
+    {'label': 'All', 'icon': 'groups', 'badge': len(customers)},
+    {'label': 'Team', 'icon': 'group'},
+    {'label': 'Enterprise', 'icon': 'business'},
+]
+rail = pn.ui.NavigationRail(items=items, active=0)
+palette = pn.ui.CommandPalette(items=items)
+palette.on_click(lambda item: rail.param.update(active=items.index(item)))
+
+
+def by_plan(active):
+    if active == 0:
+        return customers
+    return [c for c in customers if c['plan'] == items[active]['label']]
+
+
+table = pn.ui.Table(pn.bind(by_plan, rail.param.active), searchable=True, columns=[
+    {'key': 'name', 'label': 'Customer', 'kind': 'person'},
+    {'key': 'plan', 'label': 'Plan', 'kind': 'chip'},
+    {'key': 'seats', 'label': 'Seats', 'kind': 'number'},
+])
+pn.ui.Page(
+    title='Customers', header_color='paper', header=[palette], rail=[rail], main=[table],
+).servable()
+```
+
+<img src="./images/command_palette.png" alt="The command palette over the customer table, with All, Team and Enterprise as options." width="80%"></img>
+
+*Choose Enterprise and press Enter. The palette sets `rail.active`, just as if you'd clicked Enterprise in the rail.*
+
+`Table` searches, sorts and pages through the rows in the browser. You can pass it a list of records or a DataFrame supported by Narwhals. For more than a few thousand rows or for spreadsheet editing, use `Tabulator`.
+
+Pass an exception to [`Traceback`](https://panel-material-ui.holoviz.org/reference/panes/Traceback.html) to show a short error message with buttons to expand or copy the traceback:
+
+```python
+import panel as pn
+
+pn.extension()
+
+try:
+    seats = int('eighteen')
+except ValueError as exc:
+    pn.ui.Traceback(exc, title='Could not read the seat count').servable()
+```
+
+Panel now lets each design choose how to display errors ([#9254](https://github.com/holoviz/panel/pull/9254)). In a Material app, you also get `Traceback` when a chat callback raises an exception and you've set `callback_exception='verbose'`.
+
+<img src="./images/traceback.png" alt="A ZeroDivisionError in chat with a button to expand the traceback." width="80%"></img>
+
+*A division by zero in a chat callback, shown with the Material `Traceback` component.*
 
 `Page.pending` shows a progress bar while the next view loads. You can update the title and favicon as you navigate, and layouts keep their height while the new children render. `NestedBreadcrumbs` can now search long menus and `compact_below` lets a button hide its label when a toolbar gets too narrow ([panel-material-ui#896](https://github.com/panel-extensions/panel-material-ui/pull/896), [panel-material-ui#902](https://github.com/panel-extensions/panel-material-ui/pull/902)).
 
@@ -155,7 +173,7 @@ Param 2.6 also protects watcher registration and changes to references across th
 
 ## Perspective 5.12 and Tabulator 6.7.1
 
-The `Perspective` pane moves from 3.8 to 5.12.0, with WebGL charts and new box, density and map plots ([#9251](https://github.com/holoviz/panel/pull/9251)). The browser migrates older chart configurations, and the `d3_*` plugin names still work. Unless you set `theme` yourself, the pane follows `pn.config.theme`. The `editable` and `selectable` options work again.
+The `Perspective` pane moves from 3.8 to 5.12.0, with WebGL charts and new box, density and map plots ([#9251](https://github.com/holoviz/panel/pull/9251)). The browser migrates older chart configurations, and the `d3_*` plugin names still work. Unless you set `theme` yourself, the pane follows `pn.config.theme`. The data grid once again respects `editable` and `selectable`.
 
 With panel-material-ui 0.18, `pn.ui.Tabulator` looks like a Material data grid, down to the checkboxes, filters and pager. In every design, boolean columns now show ticks, headers line up with their columns and `placeholder` sets the message for an empty table. Paginated tables show a row counter, and `page_size_options` lets you choose how many rows to show ([#9235](https://github.com/holoviz/panel/pull/9235), [#9232](https://github.com/holoviz/panel/pull/9232), [#9233](https://github.com/holoviz/panel/pull/9233), [#9313](https://github.com/holoviz/panel/pull/9313)).
 
@@ -191,7 +209,7 @@ pn.ui.Page(title='Stations', main=[table]).servable()
 
 `theme_classes` adds `pmui-compact` and `pmui-comfortable` densities and a few other variants; the [Style Tabulator Tables](https://panel-material-ui.holoviz.org/how_to/style_tabulator.html) guide lists them.
 
-## Keep typing while the assistant answers
+## Queue follow-up questions in chat
 
 While a `ChatFeed` callback was running, you could block new messages or cancel the response and start over. Set `when_busy="queue"` to let people send follow-ups without interrupting the answer ([#9288](https://github.com/holoviz/panel/pull/9288)). The messages wait above the input and go out together when the answer finishes. Set `merge_queued=False` for a separate answer to each one.
 
@@ -221,14 +239,6 @@ pn.ui.Page(title='Queued messages', main=[chat]).servable()
 
 If you stop a response, the queue goes out with your next message. To interrupt the current response whenever a new message arrives, use `when_busy="interrupt"`. The old spelling, `adaptive=True`, still works.
 
-## Errors that follow the design
-
-Even in a `pn.ui` app, Panel used to show a classic `Alert` when an app failed to load or a chat callback raised an exception. Designs can now choose which component to use for a particular role. The first role, `traceback`, lets the Material design show the error with a copy button and the details collapsed ([#9254](https://github.com/holoviz/panel/pull/9254)).
-
-<img src="./images/traceback.png" alt="A ZeroDivisionError in chat with a button to expand the traceback." width="80%"></img>
-
-*A division by zero in a chat callback, shown with the Material `Traceback` component.*
-
 ## Code themes and completions
 
 A highlighted code block used to have a dark background even on a light page. Now you can give `Markdown` and `CodeEditor` the same `code_theme` and both will follow the page's light and dark modes ([#9255](https://github.com/holoviz/panel/pull/9255), [#9269](https://github.com/holoviz/panel/pull/9269)).
@@ -239,7 +249,7 @@ A highlighted code block used to have a dark background even on a light page. No
 
 The presets are `github`, `gruvbox`, `paraiso`, `solarized` and `stata`. You can also use one Pygments style for both modes or pass a `(light, dark)` pair. In a Material `Page`, set `theme_config={'code': 'solarized'}` to theme code blocks throughout the page ([panel-material-ui#888](https://github.com/panel-extensions/panel-material-ui/pull/888)).
 
-You can now supply **completions** to `CodeEditor` from a list or a Python function that takes the prefix at the cursor. For example, type a space and then `out` after `SELECT` to complete a column name from the stations table:
+You can now supply completions to `CodeEditor` from a list or a Python function that takes the prefix at the cursor. Try typing a space and then `out` after `SELECT`. When `output_mw` appears at the top of the list, press Enter to insert the column name:
 
 ```python
 import panel as pn
@@ -297,11 +307,13 @@ We've fixed updates that arrived while a `Perspective` viewer was loading, `Styl
 
 ## Upgrading
 
-A few changes may need your attention:
-
-* `pn.state.block_expiration()` and `unblock_expiration()` now affect only the current session. If you need to keep several sessions alive, call them in each session ([#9347](https://github.com/holoviz/panel/pull/9347)).
+* `Perspective` tables are editable by default again. Since Perspective 3.x, the grid had ignored `editable=True`. Pass `editable=False` to keep a table read-only ([#9251](https://github.com/holoviz/panel/pull/9251)).
+* `Tabulator` headers now follow their column's alignment unless you specify `header_align`. Set `header_align='left'` to restore the previous alignment ([#9232](https://github.com/holoviz/panel/pull/9232)).
 * `Tabulator` renders boolean columns without a formatter as a tick for `True` and nothing for `False`; pass `formatters={'col': {'type': 'plaintext'}}` to keep the text ([#9233](https://github.com/holoviz/panel/pull/9233)).
 * `Tabulator.value` and `DataFrame.value` now reject invalid inputs as soon as you assign them. Use `None` or an eager DataFrame supported by Narwhals, such as a pandas or Polars DataFrame or a PyArrow table ([#9216](https://github.com/holoviz/panel/pull/9216)).
+* Sliders, numeric inputs and players now raise a `ValueError` for `step <= 0` ([#9265](https://github.com/holoviz/panel/pull/9265)).
+* Assigning to a `GridSpec` now raises an `IndexError` for negative indices, empty or reversed slices, or a slice step other than 1 ([#9264](https://github.com/holoviz/panel/pull/9264)).
+* `pn.state.block_expiration()` and `unblock_expiration()` now affect only the current session. If you need to keep several sessions alive, call them in each session ([#9347](https://github.com/holoviz/panel/pull/9347)).
 * Routes ending in `{name:path}` now also match their bare prefix and take lower priority than other routes. With `--subpaths`, check the full path in `authorize_callback`, including pages below the app route. `pn.state.rel_path` no longer changes when the URL path changes ([#9209](https://github.com/holoviz/panel/pull/9209)).
 * `Location.sync` and `sync_path` raise a `ValueError` when asked to sync a parameter that holds a file, and skip such parameters when syncing a whole object ([#9292](https://github.com/holoviz/panel/pull/9292)).
 * In panel-material-ui 0.18, outlined widgets with floating labels are 4px taller with the default margin. `Dialog`, `Popup` and `Backdrop` no longer take up space in their parent layout. A column `FlexBox` now fits its contents unless you ask it to stretch with `sizing_mode="stretch_height"`.
@@ -310,7 +322,7 @@ A few changes may need your attention:
 
 ## What comes next
 
-We will keep working on what multi-page apps need, and Panel 2.0, where the Material components become the default, stays the larger goal. If you have questions or want to share what you built, join us on [Discourse](https://discourse.holoviz.org/) or [Discord](https://discord.gg/AXRHnJU6sP), and please report bugs and ideas on [GitHub](https://github.com/holoviz/panel/issues).
+We plan to make the Material components the default in Panel 2.0. If you have questions or want to share what you built, join us on [Discourse](https://discourse.holoviz.org/) or [Discord](https://discord.gg/AXRHnJU6sP), and please report bugs and ideas on [GitHub](https://github.com/holoviz/panel/issues).
 
 ## Changelog
 

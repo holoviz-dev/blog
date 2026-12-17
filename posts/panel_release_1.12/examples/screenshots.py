@@ -10,9 +10,10 @@ import sys
 import time
 from contextlib import contextmanager
 from pathlib import Path
+from urllib.error import URLError
 from urllib.request import urlopen
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 HERE = Path(__file__).parent
 IMAGES = HERE.parent / 'images'
@@ -36,10 +37,12 @@ def serve(app, *args):
     try:
         for _ in range(100):
             try:
-                urlopen(url)
-                break
-            except Exception:
+                with urlopen(url):
+                    break
+            except URLError:
                 time.sleep(0.2)
+        else:
+            raise TimeoutError(f'{app} did not start at {url}')
         yield url
     finally:
         proc.terminate()
@@ -49,19 +52,47 @@ def serve(app, *args):
 def routing(page):
     with serve('routing.py', '--subpaths') as url:
         page.goto(f'{url}/customers')
-        page.get_by_text('Umbrella').wait_for()
-        page.wait_for_timeout(1000)
-        page.screenshot(path=IMAGES / 'routing_list.png')
-        page.get_by_text('Globex').click()
-        page.wait_for_url('**/customers/globex')
-        page.get_by_text('Team plan').wait_for()
-        page.wait_for_timeout(500)
-        page.screenshot(path=IMAGES / 'routing_detail.png')
+        customers = page.get_by_role('button', name='Customers')
+        globex = page.get_by_role('button', name='Globex')
+
+        def check_page(title, path):
+            expect(page.get_by_role('heading', name=title)).to_be_visible()
+            expect(page).to_have_url(f'{url}/{path}')
+
+        check_page('Customers', 'customers')
+        customers.focus()
+        page.keyboard.press('Tab')
+        expect(globex).to_be_focused()
+        page.keyboard.press('Enter')
+        check_page('Globex', 'customers/globex')
         page.reload()
-        page.get_by_text('Team plan').wait_for()
+        check_page('Globex', 'customers/globex')
+        page.get_by_role('button', name='Settings').click()
+        check_page('Settings', 'settings')
         page.go_back()
-        page.get_by_text('Umbrella').wait_for()
-        print('routing: reload and back work')
+        check_page('Globex', 'customers/globex')
+        page.go_forward()
+        check_page('Settings', 'settings')
+        page.go_back()
+        check_page('Globex', 'customers/globex')
+        customers.click()
+        check_page('Customers', 'customers')
+
+
+def components(page):
+    with serve('components.py') as url:
+        page.goto(url)
+        expect(page.get_by_text('Umbrella')).to_be_visible()
+        page.evaluate('document.fonts.ready')
+        page.screenshot(path=IMAGES / 'customers.png', animations='disabled')
+        page.keyboard.press('ControlOrMeta+k')
+        expect(page.get_by_role('option', name='Team')).to_be_visible()
+        page.screenshot(path=IMAGES / 'command_palette.png', animations='disabled')
+        page.get_by_role('combobox').fill('ent')
+        expect(page.get_by_role('option')).to_have_count(1)
+        page.keyboard.press('Enter')
+        expect(page.get_by_text('Globex')).not_to_be_visible()
+        expect(page.get_by_text('Umbrella')).to_be_visible()
 
 
 def tabulator(page):
@@ -102,7 +133,7 @@ if __name__ == '__main__':
     IMAGES.mkdir(exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        shots = {routing: 460, tabulator: 440, chat_queue: 380, errors: 300}
+        shots = {routing: 300, components: 460, tabulator: 440, chat_queue: 380, errors: 300}
         for shot, height in shots.items():
             page = browser.new_page(viewport={'width': 1000, 'height': height}, device_scale_factor=2)
             shot(page)
