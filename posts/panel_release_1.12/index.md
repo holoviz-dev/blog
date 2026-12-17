@@ -4,12 +4,12 @@ date: "2026-12-22" # TODO(Philipp): set to the date 1.12.0 final is published
 description: "Bookmark pages in a Panel app, keep sessions on one server worker and offer code completions from Python with Panel 1.12."
 author: "Philipp Rudiger"
 categories: [release, panel]
-image: "images/customers.png" # TODO(Philipp): pick or make the lead image
+image: "images/collage_1.12.png"
 aliases:
   - ../../panel_1.12.html
 ---
 
-<img src="./images/customers.png" alt="A customer table with a navigation rail to filter by plan and a command palette in the header." width="100%"></img>
+<img src="./images/collage_1.12.png" alt="Panel 1.12: a command palette for navigating to a customer URL, SQL completions, two queued chat messages and an expanded traceback." width="100%"></img>
 
 ## What is Panel?
 

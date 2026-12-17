@@ -84,7 +84,6 @@ def components(page):
         page.goto(url)
         expect(page.get_by_text('Umbrella')).to_be_visible()
         page.evaluate('document.fonts.ready')
-        page.screenshot(path=IMAGES / 'customers.png', animations='disabled')
         page.keyboard.press('ControlOrMeta+k')
         expect(page.get_by_role('option', name='Team')).to_be_visible()
         page.screenshot(path=IMAGES / 'command_palette.png', animations='disabled')
