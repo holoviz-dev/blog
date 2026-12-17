@@ -2,11 +2,13 @@
 import asyncio
 import traceback
 from base64 import b64encode
+from pathlib import Path
 
 import panel as pn
 import param
 from playwright.sync_api import expect, sync_playwright
 
+from app import average_order
 from screenshots import IMAGES, serve
 
 
@@ -30,31 +32,25 @@ def customers():
     palette.on_click(lambda item: location.navigate(item['hint']))
     pn.bind(lambda active: location.navigate(items[active]['hint']), rail.param.active, watch=True)
 
-    members = [
-        {'name': name, 'role': role, 'team': team, 'status': status}
-        for name, role, team, status in [
-            ('Maya Chen', 'Admin', 'Operations', 'Active'),
-            ('Sam Rivera', 'Editor', 'Design', 'Active'),
-            ('Alex Kim', 'Editor', 'Engineering', 'Active'),
-            ('Nora Patel', 'Viewer', 'Sales', 'Active'),
-            ('Zoe Nguyen', 'Admin', 'Operations', 'Active'),
-            ('Owen James', 'Editor', 'Support', 'Active'),
-        ]
+    companies = [
+        {'company': 'Acme Corp', 'plan': 'Enterprise', 'seats': 120, 'status': 'Active'},
+        {'company': 'Globex', 'plan': 'Team', 'seats': 18, 'status': 'Active'},
+        {'company': 'Initech', 'plan': 'Team', 'seats': 25, 'status': 'Active'},
+        {'company': 'Umbrella', 'plan': 'Enterprise', 'seats': 340, 'status': 'Active'},
     ]
 
-    def team(customer):
-        return members[accounts.index(customer):]
+    def selected_first(customer):
+        return sorted(companies, key=lambda row: not row['company'].lower().startswith(customer))
 
-    table = pn.ui.Table(pn.bind(team, route.param.customer), columns=[
-        {'key': 'name', 'label': 'Member', 'kind': 'person'},
-        {'key': 'team', 'label': 'Team'},
-        {'key': 'role', 'label': 'Role', 'kind': 'chip'},
+    table = pn.ui.Table(pn.bind(selected_first, route.param.customer), columns=[
+        {'key': 'company', 'label': 'Company', 'kind': 'person'},
+        {'key': 'plan', 'label': 'Plan', 'kind': 'chip'},
+        {'key': 'seats', 'label': 'Seats', 'kind': 'number', 'align': 'left'},
         {'key': 'status', 'label': 'Status', 'kind': 'status'},
-    ], sizing_mode='stretch_width')
-    title = pn.ui.Typography(pn.bind(str.title, route.param.customer), variant='h6', margin=0)
+    ], sizing_mode='stretch_width', margin=(226, 12, 0, 12))
     return pn.ui.Page(
         title='Customer portal', rail=[rail], theme='dark',
-        main=[palette, pn.ui.Column(title, table, margin=(14, 12))],
+        main=[palette, table],
         theme_config={'typography': {'fontSize': 16}},
     )
 
@@ -65,12 +61,12 @@ def queries():
     editor = pn.ui.CodeEditor(
         value=query, language='sql', cursor=(0, len(query)), code_theme='github',
         completions=['station', 'region', 'output_mw', 'online'],
-        sizing_mode='stretch_both', margin=0,
+        sizing_mode='stretch_width', height=114, margin=0,
         stylesheets=['.ace_editor { font-size: 19px !important; }'],
     )
     example = pn.pane.Markdown(
-        '```sql\nSELECT output_mw FROM stations\n```', code_theme='github',
-        sizing_mode='stretch_width', margin=(0, 10, 26, 10),
+        '```sql\nSELECT output_mw FROM stations\nWHERE online = TRUE\n```', code_theme='github',
+        sizing_mode='stretch_width', margin=(0, 10),
     )
     return pn.ui.Page(title='Queries', main=[editor, example], theme='dark')
 
@@ -91,13 +87,12 @@ def chat():
 
 def errors():
     try:
-        total, orders = 120, 0
-        return total / orders
+        average_order(total=120, orders=0)
     except ZeroDivisionError as exc:
         frame = traceback.extract_tb(exc.__traceback__)[-1]
         return pn.ui.Traceback(
             exc, title='Average order', expanded=True, dark_theme=True, margin=10,
-            traceback=f'collage.py:{frame.lineno}\nin {frame.name}()\n\n{frame.line}', variant='outlined',
+            traceback=f'{Path(frame.filename).name}:{frame.lineno}\nin {frame.name}()\n\n{frame.line}', variant='outlined',
             sx={
                 'position': 'relative',
                 '& .MuiAlert-action': {'position': 'absolute', 'right': 16},
@@ -123,7 +118,7 @@ def capture(page, url):
     page.get_by_role('option', name='Globex').click()
     expect(page).to_have_url(url + '/customers/globex')
     path = page.url.removeprefix(url)
-    expect(page.get_by_text('Maya Chen')).to_be_visible()
+    expect(page.get_by_role('row').nth(1)).to_contain_text('Globex')
     page.keyboard.press('ControlOrMeta+k')
     expect(page.get_by_role('option', name='Acme')).to_be_visible()
     route = screenshot()
@@ -147,6 +142,8 @@ def capture(page, url):
 
     visit('?tile=errors', 300, 250)
     expect(page.get_by_text('ZeroDivisionError').first).to_be_visible()
+    expect(page.locator('pre')).to_contain_text('app.py:')
+    expect(page.locator('pre')).to_contain_text('in average_order()')
     expect(page.locator('pre')).to_contain_text('return total / orders')
     return path, route, sql, queue, screenshot()
 
