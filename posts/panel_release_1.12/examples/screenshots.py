@@ -29,7 +29,7 @@ def serve(app, *args):
     port = free_port()
     proc = subprocess.Popen(
         [sys.executable, '-m', 'panel', 'serve', str(HERE / app), '--address', '127.0.0.1',
-         '--port', str(port), *args],
+         '--port', str(port), '--allow-websocket-origin', f'127.0.0.1:{port}', *args],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
     url = f'http://127.0.0.1:{port}/{Path(app).stem}'
