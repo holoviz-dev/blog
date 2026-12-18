@@ -97,9 +97,7 @@ On an otherwise idle server, enabling `TCP_NODELAY` cut the median round trip fo
 
 ## Free threading and multiple event loops
 
-On free-threaded Python, `--num-threads` lets a single Panel process run Python callbacks on several cores at once. When many sessions send messages faster than one event loop can handle them, you can now spread the sessions across several loops with [`--num-loops`](https://github.com/holoviz/panel/pull/9376).
-
-For example, `panel serve routing.py --subpaths --num-loops 4 --num-threads 8` starts four event loops that share a pool of eight callback threads. Each session stays on the loop that created it, even if its WebSocket reconnects.
+If one event loop can't keep up with incoming messages, try [`--num-loops`](https://github.com/holoviz/panel/pull/9376). For example, `panel serve routing.py --subpaths --num-loops 4 --num-threads 8` starts four event loops that share a pool of eight callback threads. Each session stays on the loop that created it, even if its WebSocket reconnects.
 
 Multiple loops require Tornado. If you use HTTPS, terminate TLS at a reverse proxy. You can't combine multiple loops with `--num-procs`, Unix sockets, session reuse or autoreload.
 
@@ -123,7 +121,19 @@ We measured median throughput as 512 sessions repeatedly triggered CPU-bound Pyt
 
 We measured peak proportional set size (PSS) for the whole server in separate runs: with Panel 1.12, one process with eight loops used about a third as much memory as 16 sticky processes for 1 ms callbacks.
 
-With `--num-procs 16`, both versions handled about the same number of replies per second. But on Panel 1.11.2 a second worker ran the app again in 417 of 512 sessions in the 1 ms test and 420 of 512 in the 50 ms test.
+With `--num-procs 16`, throughput barely changed between versions, even though Panel 1.11.2 reran the app on another worker in 417 of 512 sessions (1 ms) and 420 of 512 (50 ms).
+
+How long does a new user wait? On a sales dashboard with 200,000 orders, we timed each session **from the page request to the first filter response**. When 512 sessions opened at once on Panel 1.12, 16 processes sharing a socket ran the app 426 extra times. Sticky routing avoided those reruns and spread requests more evenly across workers. The 95th percentile fell from 61.46 to 18.43 seconds.
+
+<figure>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/startup-dark.png">
+    <img src="images/startup.png" width="100%" alt="Time to interactive in seconds (p50/p95), first for 512 simultaneous opens, then for two opens per second. Panel 1.11.2 default: 174.13/239.77 and 142.86/186.99; 16 non-sticky processes: 47.81/63.77 and 1.72/6.30. Panel 1.12 with 16 shared processes: 21.87/61.46 and 2.76/7.31; 16 sticky processes: 16.59/18.43 and 5.15/6.78. On Python 3.14t, 1 loop and 16 threads: 117.57/120.06 and 22.29/25.81; 4 loops and 8 threads: 103.11/105.75 and 2.27/3.30; 8 loops and 16 threads: 102.15/105.18 and 3.42/13.26.">
+  </picture>
+  <figcaption>Time to interactive on the same 10 cores, excluding asset downloads and browser rendering. Left: 512 sessions opened together. Right: we replaced two idle sessions per second for a minute while 256 others continuously changed filters. One run per configuration: 16 processes for shared, non-sticky and sticky routing, one for the default and each free-threaded Python 3.14t run.</figcaption>
+</figure>
+
+Eight loops were slower than sticky processes in the burst (105.18 seconds at the 95th percentile). Bokeh's process-wide lock lets only one loop run the app script at a time. The median wait for the lock was 1.25 seconds, and the loops held it for 97.59 of the 105.45 seconds in the burst. At two new sessions per second, four loops and eight threads had the lowest 95th percentile (3.30 seconds).
 
 Both free-threaded Python support and `--num-loops` are **experimental but ready for testing**. Please [let us know on Discourse](https://discourse.holoviz.org/) how your app performs, including your Python build, server flags and number of active sessions.
 
