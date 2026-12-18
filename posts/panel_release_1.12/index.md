@@ -27,7 +27,7 @@ Many thanks to @philippjfr, @hoxbro, @Adithya6721, @AaryanRS, @chetansoni1569, @
 
 <hr>
 
-Install Panel with `conda install panel` or `pip install panel`. To run the Python snippets below, use `pip install -U "panel>=1.12" "panel-material-ui>=0.18" "param>=2.6" pandas`. Panel 1.12 requires Param 2.5 or later and supports panel-material-ui 0.16.6 through 0.18.x.
+Install Panel with `conda install panel` or `pip install panel`. To run the Python snippets below, use `pip install -U "panel>=1.12" "panel-material-ui>=0.18" "param>=2.6" pandas`. Panel 1.12 supports panel-material-ui 0.16.6 through 0.18.x.
 
 <hr>
 
@@ -79,73 +79,49 @@ See the [URL guide](https://panel.holoviz.org/en/docs/latest/how_to/state/url.ht
 
 ## Serving an app with multiple workers
 
-A Panel server can spread work in three ways:
+A **process** runs its own copy of the server. Within a process, **threads** (`--num-threads`) share memory and run your callbacks. On standard Python, threads help when a callback waits for data. On **free-threaded Python** (`python3.14t`), they can also run Python code on several cores at once. An **event loop** handles messages from the browser and sends updates back.
 
-* **Processes** (`--num-procs`) are separate copies of the server. They use every core, but each one loads your app and its data on its own.
-* **Threads** (`--num-threads`) run callbacks in a pool inside one process and share its memory. On regular Python only one thread runs Python code at a time, so threads mostly help while callbacks wait on I/O. On **free-threaded Python** (the `python3.14t` build, without the GIL) they run on several cores at once.
-* **Event loops** (`--num-loops`, new in 1.12) handle the WebSocket messages and document updates of their sessions. With one loop, all of that runs on a single thread, however many callback threads you add.
+On POSIX systems, `panel serve routing.py --subpaths --num-procs 4` starts four processes. Previously, one process could serve the page and another could open the WebSocket. The second process didn't know about your session, so it ran the app again.
 
-With `panel serve routing.py --subpaths --num-procs 4`, one worker could serve the page and another could open its WebSocket. The second worker had no record of the session, so it could run your app a second time.
+In Panel 1.12, `--num-procs` defaults to [sticky routing](https://github.com/holoviz/panel/pull/9329), so the same process handles both requests.
 
-We've made **sticky routing** the default for `--num-procs` ([#9329](https://github.com/holoviz/panel/pull/9329)). Panel uses the Bokeh session ID to send the WebSocket to the process that served the page. A `panel_worker` cookie sends you back to that process when you reload.
-
-Multiple processes require POSIX. To use the previous shared socket, pass `--num-procs-mode shared`. Panel also falls back to shared mode if it handles TLS itself or listens on a Unix socket.
-
-If a reverse proxy publishes `/dashboard` as `/site/report`, the prefix alone used to send you to `/site/dashboard` after login. With `--use-xheaders --use-forwarded-uri`, Panel uses `X-Forwarded-Uri` to return you to `/site/report` ([#9338](https://github.com/holoviz/panel/pull/9338)). Only enable these options behind a [trusted proxy](https://panel.holoviz.org/en/docs/latest/how_to/server/proxy.html#the-proxy-renames-an-app-path) that sets or strips the headers and that clients can't bypass.
-
-On an otherwise idle server, enabling `TCP_NODELAY` cut the median round trip for a widget with an empty callback from 44 to 23 ms in our local test. You can try it with [`--websocket-nodelay`](https://github.com/holoviz/panel/pull/9384). We've left it off by default because it can reduce throughput for large updates.
-
-## Free threading and multiple event loops
-
-If one event loop can't keep up with incoming messages, try [`--num-loops`](https://github.com/holoviz/panel/pull/9376). For example, `panel serve routing.py --subpaths --num-loops 4 --num-threads 8` starts four event loops that share a pool of eight callback threads. Each session stays on the loop that created it, even if its WebSocket reconnects.
-
-Multiple loops require Tornado. If you use HTTPS, terminate TLS at a reverse proxy. You can't combine multiple loops with `--num-procs`, Unix sockets, session reuse or autoreload.
-
-We measured median throughput as 512 sessions repeatedly triggered CPU-bound Python callbacks calibrated to take 1 or 50 ms on one core. With 16 threads in one free-threaded Python process, going from one event loop to eight **more than doubled throughput** for short callbacks. For longer callbacks the two lines almost coincide.
-
-<figure>
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="images/scaling-dark.png">
-    <img src="images/scaling.png" width="100%" alt="With one event loop, 1 ms callbacks level off near 1,800 replies per second from 4 to 16 threads. With eight loops they reach 4,048, close to 16 processes. For 50 ms callbacks both thread pools reach about 165 replies per second.">
-  </picture>
-  <figcaption>Saturation tests with 512 active sessions on 10 physical cores of a Ryzen 9 5900X.</figcaption>
-</figure>
-
-| Panel | Server configuration | 1 ms<br>replies/s | 50 ms<br>replies/s | Peak PSS (MiB)<br>1 ms / 50 ms |
-|:-------|:----------------------------------------|--------------:|---------------:|-----------------------:|
-| 1.11.2 | Python 3.14, one process (default) | 470 | 20 | 194 / 194 |
-| 1.11.2 | Python 3.14, 16 non-sticky processes | 4,561 | 186 | 1,101 / 1,091 |
-| 1.12 | Python 3.14, 16 sticky processes | 4,592 | 183 | 1,130 / 1,109 |
-| 1.12 | Free-threaded 3.14, 16 threads, 1 loop | 1,790 | 165 | 303 / 276 |
-| 1.12 | Free-threaded 3.14, 16 threads, 8 loops | 4,048 | 166 | 371 / 321 |
-
-We measured peak proportional set size (PSS) for the whole server in separate runs: with Panel 1.12, one process with eight loops used about a third as much memory as 16 sticky processes for 1 ms callbacks.
-
-With `--num-procs 16`, throughput barely changed between versions, even though Panel 1.11.2 reran the app on another worker in 417 of 512 sessions (1 ms) and 420 of 512 (50 ms).
-
-How long does a new user wait? On a sales dashboard with 200,000 orders, we timed each session **from the page request to the first filter response**. When 512 sessions opened at once on Panel 1.12, 16 processes sharing a socket ran the app 426 extra times. Sticky routing avoided those reruns and spread requests more evenly across workers. The 95th percentile fell from 61.46 to 18.43 seconds.
+When 512 visitors opened our sales dashboard at once, sticky routing eliminated reruns and spread the work more evenly across 16 processes. At the 95th percentile, the wait for the first filter response fell from 61 seconds with a shared socket to **18 seconds** with sticky routing.
 
 <figure>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/startup-dark.png">
-    <img src="images/startup.png" width="100%" alt="Time to interactive in seconds (p50/p95), first for 512 simultaneous opens, then for two opens per second. Panel 1.11.2 default: 174.13/239.77 and 142.86/186.99; 16 non-sticky processes: 47.81/63.77 and 1.72/6.30. Panel 1.12 with 16 shared processes: 21.87/61.46 and 2.76/7.31; 16 sticky processes: 16.59/18.43 and 5.15/6.78. On Python 3.14t, 1 loop and 16 threads: 117.57/120.06 and 22.29/25.81; 4 loops and 8 threads: 103.11/105.75 and 2.27/3.30; 8 loops and 16 threads: 102.15/105.18 and 3.42/13.26.">
+    <img src="images/startup.png" width="100%" alt="Median/95th percentile in seconds for 512 simultaneous visits, then two new visits per second. With 16 processes: shared socket 22/61 and 3/7, sticky routing 17/18 and 5/7. With free-threaded Python: 1 loop and 16 threads 118/120 and 22/26, 4 loops and 8 threads 103/106 and 2/3, 8 loops and 16 threads 102/105 and 3/13.">
   </picture>
-  <figcaption>Time to interactive on the same 10 cores, excluding asset downloads and browser rendering. Left: 512 sessions opened together. Right: we replaced two idle sessions per second for a minute while 256 others continuously changed filters. One run per configuration: 16 processes for shared, non-sticky and sticky routing, one for the default and each free-threaded Python 3.14t run.</figcaption>
+  <figcaption>From page request to first filter response on 10 cores, excluding asset downloads and browser rendering. On the right, 256 other sessions kept changing filters.</figcaption>
 </figure>
 
-Eight loops were slower than sticky processes in the burst (105.18 seconds at the 95th percentile). Bokeh's process-wide lock lets only one loop run the app script at a time. The median wait for the lock was 1.25 seconds, and the loops held it for 97.59 of the 105.45 seconds in the burst. At two new sessions per second, four loops and eight threads had the lowest 95th percentile (3.30 seconds).
+## Free threading and multiple event loops
 
-Both free-threaded Python support and `--num-loops` are **experimental but ready for testing**. Please [let us know on Discourse](https://discourse.holoviz.org/) how your app performs, including your Python build, server flags and number of active sessions.
+You can now split sessions across [multiple event loops](https://github.com/holoviz/panel/pull/9376) in one process. Both free threading and `--num-loops` are **experimental but ready for testing**. To try four loops sharing eight callback threads, run `panel serve routing.py --subpaths --num-loops 4 --num-threads 8` on free-threaded Python.
+
+The loops took longer to open 512 sessions at once because Bokeh runs **one app script at a time** in each process. With 512 sessions already open, we tested how quickly the server could respond to CPU-bound Python callbacks. Eight loops handled nearly as many callbacks per second as 16 sticky processes.
+
+<figure>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/scaling-dark.png">
+    <img src="images/scaling.png" width="100%" alt="With 1 ms callbacks, 16 sticky processes handled 4,592 replies per second. With 16 threads, eight loops handled 4,048 and one loop handled 1,790. With 50 ms callbacks the rates were 183, 166 and 165 respectively.">
+  </picture>
+  <figcaption>Median replies per second with 512 active sessions on 10 cores. We used Python 3.14 for processes and free-threaded Python 3.14 for threads.</figcaption>
+</figure>
+
+For 1 ms callbacks, eight loops used **about a third of the memory** of 16 processes. We measured peak memory across the server in separate runs, counting shared memory proportionally.
+
+| Server configuration | Replies/s | Peak memory (MiB) |
+|:---------------------|----------:|------------------:|
+| 16 sticky processes | 4,592 | 1,130 |
+| 1 loop, 16 threads | 1,790 | 303 |
+| 8 loops, 16 threads | 4,048 | 371 |
+
+Use sticky processes if many visitors arrive at once, or try multiple loops if traffic is steady and memory is limited.
+
+Please [let us know on Discourse](https://discourse.holoviz.org/) how your app performs. Include your Python build, server flags and number of active sessions.
 
 <!-- TODO(Philipp): Recheck #9345 (worker context and schedule_task) and #9361 (URL history) before publication. -->
-
-We've also fixed several issues that affect thread pools on regular Python. Two people editing a shared widget at nearly the same time could lose an edit, or a watcher could run in the wrong session. The widget's value is still shared, but Panel now queues the edits separately for each session ([#9348](https://github.com/holoviz/panel/pull/9348)). And if a slow bound function finishes after a newer call, its result no longer replaces the newer one ([#9350](https://github.com/holoviz/panel/pull/9350)).
-
-Panel now initializes session state once and coordinates `pn.state.onload` callbacks so it doesn't mark the page as loaded while a callback is still running ([#9343](https://github.com/holoviz/panel/pull/9343)). When workers overlap in `pn.io.hold()`, the document stays on hold until the last worker leaves ([#9347](https://github.com/holoviz/panel/pull/9347)).
-
-Custom `pn.cache` hash functions now apply only to the call that supplied them, and concurrent cache misses respect `max_items` ([#9344](https://github.com/holoviz/panel/pull/9344)). A shared component picks up the design of the page rendering it, and two notebooks running at once keep their `display()` output separate. PNG exports take turns using the shared browser ([#9349](https://github.com/holoviz/panel/pull/9349), [#9351](https://github.com/holoviz/panel/pull/9351)).
-
-Param 2.6 also protects watcher registration and changes to references across threads. One thread can now batch or discard events without swallowing another thread's notifications, and `edit_constant(obj)` only allows writes to that object in the thread and task that opened the block ([param#1268](https://github.com/holoviz/param/pull/1268), [param#1269](https://github.com/holoviz/param/pull/1269), [param#1270](https://github.com/holoviz/param/pull/1270), [param#1266](https://github.com/holoviz/param/pull/1266)).
 
 ## New components
 
@@ -319,13 +295,13 @@ The editor also has `focus()`, `goto()` and a two-way `cursor`. You can bind sho
 
 Displaying a reactive expression used to add a watcher to every parameter it depended on. If ten views displayed the same calculation, each input to that calculation got ten more watchers.
 
-With [Param 2.6](https://param.holoviz.org/releases.html), each expression watches just its direct inputs. Panel panes and `refs=` subscribe to the expression itself ([#9326](https://github.com/holoviz/panel/pull/9326), [param#1297](https://github.com/holoviz/param/pull/1297)). With Param 2.5, Panel still watches the source parameters.
+With [Param 2.6](https://param.holoviz.org/releases.html), each expression watches just its direct inputs. Panel panes and `refs=` subscribe to the expression itself ([#9326](https://github.com/holoviz/panel/pull/9326), [param#1297](https://github.com/holoviz/param/pull/1297)).
 
 <!-- TODO(Philipp): Insert the 1.11 vs 1.12 benchmark results here once the rerun with Param 2.6 is complete. -->
 
 When you replace a view and nothing else holds on to it, Panel now releases its watchers. Changing a filter no longer reruns all the views you've discarded ([#9324](https://github.com/holoviz/panel/pull/9324)). Removing a component from a large page also avoids recomputing the whole Bokeh document ([#9224](https://github.com/holoviz/panel/pull/9224)).
 
-We're releasing Param 2.6 separately. <!-- TODO(Philipp): 2.6.0b1 is out now; update once 2.6.0 final is released --> You can use its new `rx.redefine` to change a calculation without rebuilding the expressions that depend on it ([param#1276](https://github.com/holoviz/param/pull/1276)). Here we add one to `y` after defining `total`:
+We're releasing Param 2.6 separately. <!-- TODO(Philipp): update once Param 2.6.0 is released --> You can use its new `rx.redefine` to change a calculation without rebuilding the expressions that depend on it ([param#1276](https://github.com/holoviz/param/pull/1276)). Here we add one to `y` after defining `total`:
 
 ```python
 import param
@@ -342,6 +318,9 @@ print(total.rx.value)  # 62
 
 ## Other improvements
 
+* When two people edit a shared widget, Panel now [queues each session's edits separately](https://github.com/holoviz/panel/pull/9348). A [slow bound function](https://github.com/holoviz/panel/pull/9350) can no longer overwrite a newer result. In Param 2.6, [batching events in one thread](https://github.com/holoviz/param/pull/1269) no longer holds up notifications in another.
+* If a [trusted reverse proxy](https://panel.holoviz.org/en/docs/latest/how_to/server/proxy.html#the-proxy-renames-an-app-path) renames an app, [`--use-xheaders --use-forwarded-uri`](https://github.com/holoviz/panel/pull/9338) returns visitors to the public URL after login. Only enable these flags if the proxy sets or strips the headers and clients can't bypass it.
+* [`--websocket-nodelay`](https://github.com/holoviz/panel/pull/9384) can speed up small widget updates but may reduce throughput for large ones.
 * `@param.depends(..., watch=True)` now watches reactive expressions and bound functions, and `expr.rx.dependencies` lists the parameters an expression depends on ([param#1281](https://github.com/holoviz/param/pull/1281), [param#1283](https://github.com/holoviz/param/pull/1283)).
 * Calling `pn.extension()` in every session no longer adds duplicate extensions. Panel also generates signatures for component classes defined by extension hooks or between calls ([#9319](https://github.com/holoviz/panel/pull/9319)).
 * `Tabs` and `Accordion` have a public `labels` property to read and set their titles ([#9212](https://github.com/holoviz/panel/pull/9212)).
