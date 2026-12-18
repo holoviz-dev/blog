@@ -303,21 +303,6 @@ With [Param 2.6](https://param.holoviz.org/releases.html), each expression watch
 
 When you replace a view and nothing else holds on to it, Panel now releases its watchers. Changing a filter no longer reruns all the views you've discarded ([#9324](https://github.com/holoviz/panel/pull/9324)). Removing a component from a large page also avoids recomputing the whole Bokeh document ([#9224](https://github.com/holoviz/panel/pull/9224)).
 
-We're releasing Param 2.6 separately. <!-- TODO(Philipp): update once Param 2.6.0 is released --> You can use its new `rx.redefine` to change a calculation without rebuilding the expressions that depend on it ([param#1276](https://github.com/holoviz/param/pull/1276)). Here we add one to `y` after defining `total`:
-
-```python
-import param
-
-x = param.rx(2)
-y = x * 10
-total = y * 2
-print(total.rx.value)  # 40
-y.rx.redefine(lambda old: old + 1)
-print(total.rx.value)  # 42
-x.rx.value = 3
-print(total.rx.value)  # 62
-```
-
 ## Other improvements
 
 * When two people edit a shared widget, Panel now [queues each session's edits separately](https://github.com/holoviz/panel/pull/9348). A [slow bound function](https://github.com/holoviz/panel/pull/9350) can no longer overwrite a newer result. In Param 2.6, [batching events in one thread](https://github.com/holoviz/param/pull/1269) no longer holds up notifications in another.
