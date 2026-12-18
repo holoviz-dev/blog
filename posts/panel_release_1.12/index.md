@@ -101,19 +101,27 @@ For example, `panel serve routing.py --subpaths --num-loops 4 --num-threads 8` s
 
 Multiple loops require Tornado. If you use HTTPS, terminate TLS at a reverse proxy. You can't combine multiple loops with `--num-procs`, Unix sockets, session reuse or autoreload.
 
-We measured **replies per second** on 10 physical cores of a Ryzen 9 5900X with 512 sessions repeatedly triggering CPU-bound Python callbacks calibrated to take 1 or 50 ms on one core.
+We measured median throughput as 512 sessions repeatedly triggered CPU-bound Python callbacks calibrated to take 1 or 50 ms on one core. With 16 threads in one free-threaded Python process, going from one event loop to eight **more than doubled throughput** for short callbacks. For longer callbacks the two lines almost coincide.
 
-| Panel | Server configuration | 1 ms callback | 50 ms callback |
-|:-------|:--------------------------------------------|--------------:|---------------:|
-| 1.11.2 | Python 3.14, one process (default) | 470 | 20 |
-| 1.11.2 | Python 3.14, 16 non-sticky processes | 4,561 | 186 |
-| 1.12 | Python 3.14, 16 sticky processes | 4,592 | 183 |
-| 1.12 | Free-threaded 3.14, one process, 16 threads and 1 loop | 1,790 | 165 |
-| 1.12 | Free-threaded 3.14, one process, 16 threads and 8 loops | 4,048 | 166 |
+<figure>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/scaling-dark.png">
+    <img src="images/scaling.png" width="100%" alt="With one event loop, 1 ms callbacks level off near 1,800 replies per second from 4 to 16 threads. With eight loops they reach 4,048, close to 16 processes. For 50 ms callbacks both thread pools reach about 165 replies per second.">
+  </picture>
+  <figcaption>Saturation tests with 512 active sessions on 10 physical cores of a Ryzen 9 5900X.</figcaption>
+</figure>
+
+| Panel | Server configuration | 1 ms<br>replies/s | 50 ms<br>replies/s | Peak PSS (MiB)<br>1 ms / 50 ms |
+|:-------|:----------------------------------------|--------------:|---------------:|-----------------------:|
+| 1.11.2 | Python 3.14, one process (default) | 470 | 20 | 194 / 194 |
+| 1.11.2 | Python 3.14, 16 non-sticky processes | 4,561 | 186 | 1,101 / 1,091 |
+| 1.12 | Python 3.14, 16 sticky processes | 4,592 | 183 | 1,130 / 1,109 |
+| 1.12 | Free-threaded 3.14, 16 threads, 1 loop | 1,790 | 165 | 303 / 276 |
+| 1.12 | Free-threaded 3.14, 16 threads, 8 loops | 4,048 | 166 | 371 / 321 |
+
+We measured peak proportional set size (PSS) for the whole server in separate runs: on Panel's `main` branch, one process with eight loops used about a third as much memory as 16 sticky processes for 1 ms callbacks.
 
 With `--num-procs 16`, both versions handled about the same number of replies per second. But on Panel 1.11.2 a second worker ran the app again in 417 of 512 sessions in the 1 ms test and 420 of 512 in the 50 ms test.
-
-In one free-threaded process, going from one event loop to eight more than doubled throughput for short callbacks. The extra loops made little difference for the 50 ms callbacks. In a separate test of those longer callbacks on Panel's `main` branch, one free-threaded process with 16 threads matched 16 regular Python processes (168 vs. 166 replies per second).
 
 Both free-threaded Python support and `--num-loops` are **experimental but ready for testing**. Please [let us know on Discourse](https://discourse.holoviz.org/) how your app performs, including your Python build, server flags and number of active sessions.
 
