@@ -5,7 +5,7 @@ from pathlib import Path
 import holoviews as hv
 from bokeh.embed import file_html
 from bokeh.layouts import row
-from bokeh.models import NumeralTickFormatter, Title
+from bokeh.models import NumeralTickFormatter
 from bokeh.plotting import figure
 from bokeh.resources import INLINE
 from playwright.sync_api import sync_playwright
@@ -45,8 +45,8 @@ def chart(i, background, ink, muted, blue, orange):
     # Separate near-coincident endpoints without moving the measurements.
     for value, label, color, label_y in [
         (sticky[i][-1], 'Sticky processes', ink, (4630, 188)),
-        (eight_loops[i][-1], '8 loops', blue, (4048, 166)),
-        (one_loop[i][-1], '1 loop', orange, (1790, 146)),
+        (eight_loops[i][-1], '8 loops + threads', blue, (4048, 166)),
+        (one_loop[i][-1], '1 loop + threads', orange, (1790, 146)),
     ]:
         layers.append(hv.Segments([(16.6, value, 18, label_y[i])]).opts(color=color, line_width=1.5))
         layers.append(hv.Text(18.3, label_y[i], f'{label}: {value:,.0f}').opts(text_color=color, text_font_style='bold'))
@@ -55,7 +55,8 @@ def chart(i, background, ink, muted, blue, orange):
         hv.opts.Text(text_align='left', text_font_size='15px'),
         hv.opts.Overlay(
             width=450, height=355, title=('1 ms callbacks', '50 ms callbacks')[i],
-            xlabel='', ylabel='Replies per second',
+            xlabel='Processes (sticky) or callback threads (free-threaded)',
+            ylabel='Replies per second',
             xlim=(3, 32), xticks=workers, ylim=(0, (5200, 210)[i]),
             yticks=list(range(0, 5001, 1000)) if i == 0 else [0, 50, 100, 150, 200],
             yformatter=NumeralTickFormatter(format='0,0'),
@@ -65,11 +66,6 @@ def chart(i, background, ink, muted, blue, orange):
     fig = hv.render(plot)
     style(fig, background, ink, muted)
     fig.xaxis.bounds = (4, 16)
-    # Center the title under the ticks, excluding the space for the series labels.
-    fig.add_layout(Title(
-        text='Processes or threads', offset=30, text_color=ink,
-        text_font_size='15px', text_font_style='normal',
-    ), 'below')
     return fig
 
 

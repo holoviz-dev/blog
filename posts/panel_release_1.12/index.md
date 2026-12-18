@@ -99,17 +99,19 @@ When 512 visitors opened our sales dashboard at once, sticky routing eliminated 
 
 You can now split sessions across [multiple event loops](https://github.com/holoviz/panel/pull/9376) in one process. Both free threading and `--num-loops` are **experimental but ready for testing**. To try four loops sharing eight callback threads, run `panel serve routing.py --subpaths --num-loops 4 --num-threads 8` on free-threaded Python.
 
-The loops took longer to open 512 sessions at once because Bokeh runs **one app script at a time** in each process. With 512 sessions already open, we tested how quickly the server could respond to CPU-bound Python callbacks. Eight loops handled nearly as many callbacks per second as 16 sticky processes.
+The loops took longer to open 512 sessions at once because Bokeh runs **one app script at a time** in each process. Once all 512 sessions were open, we measured how many CPU-bound Python callbacks the server could handle per second.
 
 <figure>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/scaling-dark.png">
-    <img src="images/scaling.png" width="100%" alt="With 1 ms callbacks, 16 sticky processes handled 4,592 replies per second. With 16 threads, eight loops handled 4,048 and one loop handled 1,790. With 50 ms callbacks the rates were 183, 166 and 165 respectively.">
+    <img src="images/scaling.png" width="100%" alt="With 1 ms callbacks, 16 sticky processes handled 4,592 replies per second. With 16 callback threads in one free-threaded process, 8 loops handled 4,048 and 1 loop handled 1,790. With 50 ms callbacks the rates were 183, 166 and 165 respectively.">
   </picture>
-  <figcaption>Median replies per second with 512 active sessions on 10 cores. We used Python 3.14 for processes and free-threaded Python 3.14 for threads.</figcaption>
+  <figcaption>Median replies per second with 512 active sessions on 10 cores. We used 4, 8 or 16 sticky processes on Python 3.14. On free-threaded Python 3.14, we ran either 1 or 8 loops in one process with the same pool of 4, 8 or 16 callback threads.</figcaption>
 </figure>
 
-For 1 ms callbacks, eight loops used **about a third of the memory** of 16 processes. We measured peak memory across the server in separate runs, counting shared memory proportionally.
+With 50 ms callbacks, 16 threads kept all 10 cores busy while the single event loop sat idle most of the time. With 1 ms callbacks, one loop couldn't keep up, so we used 8 loops to split the work across cores: reading each message, applying the change, then serializing and sending the patch.
+
+For 1 ms callbacks, 8 loops and 16 threads reached 88% of the throughput of 16 sticky processes using **about a third of the memory**. We measured peak memory across the server in separate runs, counting shared memory proportionally.
 
 | Server configuration | Replies/s | Peak memory (MiB) |
 |:---------------------|----------:|------------------:|
@@ -117,7 +119,7 @@ For 1 ms callbacks, eight loops used **about a third of the memory** of 16 proce
 | 1 loop, 16 threads | 1,790 | 303 |
 | 8 loops, 16 threads | 4,048 | 371 |
 
-Use sticky processes if many visitors arrive at once, or try multiple loops if traffic is steady and memory is limited.
+Use sticky processes if many visitors arrive at once. For steady traffic on a smaller memory budget, try multiple loops sharing a thread pool (8 loops and 16 threads in our test).
 
 Please [let us know on Discourse](https://discourse.holoviz.org/) how your app performs. Include your Python build, server flags and number of active sessions.
 
