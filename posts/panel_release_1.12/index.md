@@ -27,9 +27,7 @@ Many thanks to @philippjfr, @hoxbro, @Adithya6721, @AaryanRS, @chetansoni1569, @
 
 <hr>
 
-Install Panel with `conda install panel` or `pip install panel`. To run the Python snippets below, use `pip install -U "panel>=1.12.0rc4" "panel-material-ui>=0.18.0rc10" "param>=2.6.0b1" pandas`. Panel 1.12 requires Param 2.5 or later and supports panel-material-ui 0.16.6 through 0.18.x. We tested the examples with development builds of Panel 1.12 and Param 2.6 and with panel-material-ui 0.18.0rc10. The change to how Panel routes sessions across workers landed after 1.12.0rc4.
-
-<!-- TODO(Philipp): Switch the install command to final versions as each package ships and drop the rc4 note. -->
+Install Panel with `conda install panel` or `pip install panel`. To run the Python snippets below, use `pip install -U "panel>=1.12" "panel-material-ui>=0.18" "param>=2.6" pandas`. Panel 1.12 requires Param 2.5 or later and supports panel-material-ui 0.16.6 through 0.18.x.
 
 <hr>
 
@@ -93,8 +91,6 @@ On an otherwise idle server, enabling `TCP_NODELAY` cut the median round trip fo
 
 ## Free threading and multiple event loops
 
-<!-- TODO(Philipp): Confirm #9376 ships in 1.12 before publishing the --num-loops example and results. -->
-
 On free-threaded Python, `--num-threads` lets a single Panel process run Python callbacks on several cores at once. When many sessions send messages faster than one event loop can handle them, you can now spread the sessions across several loops with [`--num-loops`](https://github.com/holoviz/panel/pull/9376).
 
 For example, `panel serve routing.py --subpaths --num-loops 4 --num-threads 8` starts four event loops that share a pool of eight callback threads. Each session stays on the loop that created it, even if its WebSocket reconnects.
@@ -119,7 +115,7 @@ We measured median throughput as 512 sessions repeatedly triggered CPU-bound Pyt
 | 1.12 | Free-threaded 3.14, 16 threads, 1 loop | 1,790 | 165 | 303 / 276 |
 | 1.12 | Free-threaded 3.14, 16 threads, 8 loops | 4,048 | 166 | 371 / 321 |
 
-We measured peak proportional set size (PSS) for the whole server in separate runs: on Panel's `main` branch, one process with eight loops used about a third as much memory as 16 sticky processes for 1 ms callbacks.
+We measured peak proportional set size (PSS) for the whole server in separate runs: with Panel 1.12, one process with eight loops used about a third as much memory as 16 sticky processes for 1 ms callbacks.
 
 With `--num-procs 16`, both versions handled about the same number of replies per second. But on Panel 1.11.2 a second worker ran the app again in 417 of 512 sessions in the 1 ms test and 420 of 512 in the 50 ms test.
 
