@@ -81,19 +81,43 @@ See the [URL guide](https://panel.holoviz.org/en/docs/latest/how_to/state/url.ht
 
 ## Serving an app with multiple workers
 
-With `panel serve routing.py --subpaths --num-procs 4`, one worker could serve the page and another could open its WebSocket. The second worker had no record of the session, so it could run your app a second time. Panel now routes connections for a session to the same worker by default, using the Bokeh session ID and a `panel_worker` cookie ([#9329](https://github.com/holoviz/panel/pull/9329)).
+With `panel serve routing.py --subpaths --num-procs 4`, one worker could serve the page and another could open its WebSocket. The second worker had no record of the session, so it could run your app a second time.
 
-Multiple workers require POSIX. To use the previous shared socket, pass `--num-procs-mode shared`. Panel also falls back to shared mode if it handles TLS itself or listens on a Unix socket.
+We've made **sticky routing** the default for `--num-procs` ([#9329](https://github.com/holoviz/panel/pull/9329)). Panel uses the Bokeh session ID to send the WebSocket to the process that served the page. A `panel_worker` cookie sends you back to that process when you reload.
+
+Multiple processes require POSIX. To use the previous shared socket, pass `--num-procs-mode shared`. Panel also falls back to shared mode if it handles TLS itself or listens on a Unix socket.
 
 If a reverse proxy publishes `/dashboard` as `/site/report`, the prefix alone used to send you to `/site/dashboard` after login. With `--use-xheaders --use-forwarded-uri`, Panel uses `X-Forwarded-Uri` to return you to `/site/report` ([#9338](https://github.com/holoviz/panel/pull/9338)). Only enable these options behind a [trusted proxy](https://panel.holoviz.org/en/docs/latest/how_to/server/proxy.html#the-proxy-renames-an-app-path) that sets or strips the headers and that clients can't bypass.
 
-## Free threading support
+On an otherwise idle server, enabling `TCP_NODELAY` cut the median round trip for a widget with an empty callback from 44 to 23 ms in our local test. You can try it with [`--websocket-nodelay`](https://github.com/holoviz/panel/pull/9384). We've left it off by default because it can reduce throughput for large updates.
+
+## Free threading and multiple event loops
+
+<!-- TODO(Philipp): Confirm #9376 ships in 1.12 before publishing the --num-loops example and results. -->
+
+On free-threaded Python, `--num-threads` lets a single Panel process run Python callbacks on several cores at once. When many sessions send messages faster than one event loop can handle them, you can now spread the sessions across several loops with [`--num-loops`](https://github.com/holoviz/panel/pull/9376).
+
+For example, `panel serve routing.py --subpaths --num-loops 4 --num-threads 8` starts four event loops that share a pool of eight callback threads. Each session stays on the loop that created it, even if its WebSocket reconnects.
+
+Multiple loops require Tornado. If you use HTTPS, terminate TLS at a reverse proxy. You can't combine multiple loops with `--num-procs`, Unix sockets, session reuse or autoreload.
+
+We measured **replies per second** on 10 physical cores of a Ryzen 9 5900X with 512 sessions repeatedly triggering CPU-bound Python callbacks calibrated to take 1 or 50 ms on one core.
+
+| Server configuration | 1 ms callback | 50 ms callback |
+|:---------------------|--------------:|---------------:|
+| Python 3.14, 16 sticky processes | 4,592 | 183 |
+| Free-threaded 3.14, one process, 16 threads and 1 loop | 1,790 | 165 |
+| Free-threaded 3.14, one process, 16 threads and 8 loops | 4,048 | 166 |
+
+For short callbacks, going from one event loop to eight more than doubled throughput, though 16 processes still handled more requests. The extra loops made little difference for the 50 ms callbacks. In a separate test of those longer callbacks on Panel's `main` branch, one free-threaded process with 16 threads matched 16 regular Python processes (168 vs. 166 replies per second).
+
+Both free-threaded Python support and `--num-loops` are **experimental but ready for testing**. Please [let us know on Discourse](https://discourse.holoviz.org/) how your app performs, including your Python build, server flags and number of active sessions.
 
 <!-- TODO(Philipp): Recheck #9345 (worker context and schedule_task) and #9361 (URL history) before publication. -->
 
-Two people editing a shared widget at nearly the same time could lose an edit, or a watcher could run in the wrong session. The widget's value is still shared, but Panel now queues the edits separately for each session ([#9348](https://github.com/holoviz/panel/pull/9348)). And if a slow bound function finishes after a newer call, its result no longer replaces the newer one ([#9350](https://github.com/holoviz/panel/pull/9350)).
+We've also fixed several issues that affect thread pools on regular Python. Two people editing a shared widget at nearly the same time could lose an edit, or a watcher could run in the wrong session. The widget's value is still shared, but Panel now queues the edits separately for each session ([#9348](https://github.com/holoviz/panel/pull/9348)). And if a slow bound function finishes after a newer call, its result no longer replaces the newer one ([#9350](https://github.com/holoviz/panel/pull/9350)).
 
-We tested these changes on free-threaded Python. They also apply if you use a thread pool on regular Python. Panel now initializes session state once and coordinates `pn.state.onload` callbacks so it doesn't mark the page as loaded while a callback is still running ([#9343](https://github.com/holoviz/panel/pull/9343)). When workers overlap in `pn.io.hold()`, the document stays on hold until the last worker leaves ([#9347](https://github.com/holoviz/panel/pull/9347)).
+Panel now initializes session state once and coordinates `pn.state.onload` callbacks so it doesn't mark the page as loaded while a callback is still running ([#9343](https://github.com/holoviz/panel/pull/9343)). When workers overlap in `pn.io.hold()`, the document stays on hold until the last worker leaves ([#9347](https://github.com/holoviz/panel/pull/9347)).
 
 Custom `pn.cache` hash functions now apply only to the call that supplied them, and concurrent cache misses respect `max_items` ([#9344](https://github.com/holoviz/panel/pull/9344)). A shared component picks up the design of the page rendering it, and two notebooks running at once keep their `display()` output separate. PNG exports take turns using the shared browser ([#9349](https://github.com/holoviz/panel/pull/9349), [#9351](https://github.com/holoviz/panel/pull/9351)).
 
