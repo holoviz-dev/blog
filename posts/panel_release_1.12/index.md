@@ -103,13 +103,17 @@ Multiple loops require Tornado. If you use HTTPS, terminate TLS at a reverse pro
 
 We measured **replies per second** on 10 physical cores of a Ryzen 9 5900X with 512 sessions repeatedly triggering CPU-bound Python callbacks calibrated to take 1 or 50 ms on one core.
 
-| Server configuration | 1 ms callback | 50 ms callback |
-|:---------------------|--------------:|---------------:|
-| Python 3.14, 16 sticky processes | 4,592 | 183 |
-| Free-threaded 3.14, one process, 16 threads and 1 loop | 1,790 | 165 |
-| Free-threaded 3.14, one process, 16 threads and 8 loops | 4,048 | 166 |
+| Panel | Server configuration | 1 ms callback | 50 ms callback |
+|:-------|:--------------------------------------------|--------------:|---------------:|
+| 1.11.2 | Python 3.14, one process (default) | 470 | 20 |
+| 1.11.2 | Python 3.14, 16 non-sticky processes | 4,561 | 186 |
+| 1.12 | Python 3.14, 16 sticky processes | 4,592 | 183 |
+| 1.12 | Free-threaded 3.14, one process, 16 threads and 1 loop | 1,790 | 165 |
+| 1.12 | Free-threaded 3.14, one process, 16 threads and 8 loops | 4,048 | 166 |
 
-For short callbacks, going from one event loop to eight more than doubled throughput, though 16 processes still handled more requests. The extra loops made little difference for the 50 ms callbacks. In a separate test of those longer callbacks on Panel's `main` branch, one free-threaded process with 16 threads matched 16 regular Python processes (168 vs. 166 replies per second).
+With `--num-procs 16`, both versions handled about the same number of replies per second. But on Panel 1.11.2 a second worker ran the app again in 417 of 512 sessions in the 1 ms test and 420 of 512 in the 50 ms test.
+
+In one free-threaded process, going from one event loop to eight more than doubled throughput for short callbacks. The extra loops made little difference for the 50 ms callbacks. In a separate test of those longer callbacks on Panel's `main` branch, one free-threaded process with 16 threads matched 16 regular Python processes (168 vs. 166 replies per second).
 
 Both free-threaded Python support and `--num-loops` are **experimental but ready for testing**. Please [let us know on Discourse](https://discourse.holoviz.org/) how your app performs, including your Python build, server flags and number of active sessions.
 
