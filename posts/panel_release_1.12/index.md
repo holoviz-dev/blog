@@ -79,6 +79,12 @@ See the [URL guide](https://panel.holoviz.org/en/docs/latest/how_to/state/url.ht
 
 ## Serving an app with multiple workers
 
+A Panel server can spread work in three ways:
+
+* **Processes** (`--num-procs`) are separate copies of the server. They use every core, but each one loads your app and its data on its own.
+* **Threads** (`--num-threads`) run callbacks in a pool inside one process and share its memory. On regular Python only one thread runs Python code at a time, so threads mostly help while callbacks wait on I/O. On **free-threaded Python** (the `python3.14t` build, without the GIL) they run on several cores at once.
+* **Event loops** (`--num-loops`, new in 1.12) handle the WebSocket messages and document updates of their sessions. With one loop, all of that runs on a single thread, however many callback threads you add.
+
 With `panel serve routing.py --subpaths --num-procs 4`, one worker could serve the page and another could open its WebSocket. The second worker had no record of the session, so it could run your app a second time.
 
 We've made **sticky routing** the default for `--num-procs` ([#9329](https://github.com/holoviz/panel/pull/9329)). Panel uses the Bokeh session ID to send the WebSocket to the process that served the page. A `panel_worker` cookie sends you back to that process when you reload.
