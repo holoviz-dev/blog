@@ -85,14 +85,14 @@ On POSIX systems, `panel serve routing.py --subpaths --num-procs 4` starts four 
 
 In Panel 1.12, `--num-procs` defaults to [sticky routing](https://github.com/holoviz/panel/pull/9329), so the same process handles both requests.
 
-When 512 visitors opened our sales dashboard at once, sticky routing eliminated reruns and spread the work more evenly across 16 processes. At the 95th percentile, the wait for the first filter response fell from 61 seconds with a shared socket to **18 seconds** with sticky routing.
+When 512 visitors opened our sales dashboard at once, sticky routing eliminated reruns and spread the work more evenly across 16 processes. With sticky routing, 95% of visitors got their first filter response within about **18 seconds**, compared with 61 seconds with a shared socket.
 
 <figure>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/startup-dark.png">
-    <img src="images/startup.png" width="100%" alt="Median/95th percentile in seconds for 512 simultaneous visits, then two new visits per second. With 16 processes: shared socket 22/61 and 3/7, sticky routing 17/18 and 5/7. With free-threaded Python: 1 loop and 16 threads 118/120 and 22/26, 4 loops and 8 threads 103/106 and 2/3, 8 loops and 16 threads 102/105 and 3/13.">
+    <img src="images/startup.png" width="100%" alt="Bars show the 95th percentile wait in seconds for 512 visitors at once, then two new visitors per second while 256 others are active. With 16 processes: shared socket 61 and 7, sticky routing 18 and 7. On free-threaded Python, the waits were 120 and 26 with 1 loop and 16 threads, 106 and 3 with 4 loops and 8 threads, and 105 and 13 with 8 loops and 16 threads.">
   </picture>
-  <figcaption>From page request to first filter response on 10 cores, excluding asset downloads and browser rendering. On the right, 256 other sessions kept changing filters.</figcaption>
+  <figcaption>Bars show the 95th percentile of the wait from page request to first filter response on 10 cores, excluding asset downloads and browser rendering. On the right, 256 other visitors kept changing filters.</figcaption>
 </figure>
 
 ## Free threading and multiple event loops

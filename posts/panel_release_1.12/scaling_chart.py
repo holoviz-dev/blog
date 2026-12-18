@@ -5,7 +5,7 @@ from pathlib import Path
 import holoviews as hv
 from bokeh.embed import file_html
 from bokeh.layouts import row
-from bokeh.models import NumeralTickFormatter
+from bokeh.models import Label, NumeralTickFormatter, Title
 from bokeh.plotting import figure
 from bokeh.resources import INLINE
 from playwright.sync_api import sync_playwright
@@ -20,32 +20,32 @@ one_loop = ([1796.8, 1708.6, 1790.2], [69.1, 140.1, 165.1])  # 3.14t t4, t8, t16
 eight_loops = ([2159.2, 3331.7, 4047.7], [70.7, 139.1, 166.2])  # 3.14t l8+t4, l8+t8, l8+t16
 
 
-# CHURN-2026-12.md, sales dashboard: (p50, p95) seconds to first filter reply
-# for a 512-session burst and for two opens and two closes per second.
+# CHURN-2026-12.md, sales dashboard: p95 wait in seconds for the first filter
+# reply during a 512-session burst and at two opens and two closes per second.
 startup = [
-    ('16 shared processes', (21.87, 61.46), (2.76, 7.31)),
-    ('16 sticky processes', (16.59, 18.43), (5.15, 6.78)),
-    ('1 loop, 16 threads', (117.57, 120.06), (22.29, 25.81)),
-    ('4 loops, 8 threads', (103.11, 105.75), (2.27, 3.30)),
-    ('8 loops, 16 threads', (102.15, 105.18), (3.42, 13.26)),
+    ('Shared socket', 61.46, 7.31),
+    ('Sticky routing', 18.43, 6.78),
+    ('1 loop + 16 threads', 120.06, 25.81),
+    ('4 loops + 8 threads', 105.75, 3.30),
+    ('8 loops + 16 threads', 105.18, 13.26),
 ]
 
 
 def chart(i, background, ink, muted, blue, orange):
     layers = []
-    for rates, color, marker, size, dash in [
-        (sticky, ink, 'square', 8, 'solid'),
-        (eight_loops, blue, 'circle', 11, 'solid'),
-        (one_loop, orange, 'circle', 6, 'dashed'),
+    for rates, color, marker, size, fill, dash in [
+        (sticky, blue, 'square', 8, blue, 'solid'),
+        (eight_loops, orange, 'circle', 11, orange, 'solid'),
+        (one_loop, orange, 'circle', 6, background, 'dashed'),
     ]:
         data = (workers, rates[i])
         layers.append(hv.Curve(data).opts(color=color, line_width=3, line_dash=dash))
-        layers.append(hv.Scatter(data).opts(color=color, marker=marker, size=size))
+        layers.append(hv.Scatter(data).opts(color=color, marker=marker, size=size, fill_color=fill))
 
     # Separate near-coincident endpoints without moving the measurements.
     for value, label, color, label_y in [
-        (sticky[i][-1], 'Sticky processes', ink, (4630, 188)),
-        (eight_loops[i][-1], '8 loops + threads', blue, (4048, 166)),
+        (sticky[i][-1], 'Sticky processes', blue, (4630, 188)),
+        (eight_loops[i][-1], '8 loops + threads', orange, (4048, 166)),
         (one_loop[i][-1], '1 loop + threads', orange, (1790, 146)),
     ]:
         layers.append(hv.Segments([(16.6, value, 18, label_y[i])]).opts(color=color, line_width=1.5))
@@ -82,35 +82,39 @@ def style(fig, background, ink, muted):
 
 
 def startup_chart(i, background, ink, muted, blue, orange):
+    ticks = [0, 30, 60, 90, 120] if i == 0 else [0, 5, 10, 15, 20, 25]
     fig = figure(
-        title=('512 sessions at once', '2 new sessions per second')[i],
-        x_axis_type='log', x_range=(0.8, 300),
-        x_axis_label='Median to 95th percentile (seconds, log scale)',
-        y_range=(len(startup) - 0.5, -0.5), frame_width=345, height=275,
+        title=('512 visitors at once', '2 new visitors per second')[i],
+        x_range=(0, (145, 31)[i]), x_axis_label='Wait in seconds (95th percentile)',
+        y_range=(6.6, -0.5), frame_width=365, height=305,
         toolbar_location=None, outline_line_color=None,
     )
     style(fig, background, ink, muted)
-    fig.xaxis.ticker = [1, 2, 5, 10, 20, 50, 100, 200]
-    fig.xaxis.formatter = NumeralTickFormatter(format='0')
-    fig.xaxis.bounds = (1, 200)
-    fig.xgrid.ticker = fig.xaxis[0].ticker
-    fig.xgrid.update(grid_line_color=muted, grid_line_alpha=0.2)
-    fig.ygrid.visible = False
+    fig.add_layout(Title(
+        text=('(no other visitors active)', '(while 256 others are active)')[i],
+        text_color=ink, text_font_size='15px', text_font_style='normal',
+    ), 'above')
+    fig.xaxis.ticker = ticks
+    fig.xaxis.bounds = (0, ticks[-1])
+    fig.grid.visible = False
     fig.yaxis.visible = i == 0
-    rows = list(range(len(startup)))
+    rows = [1, 2, 4, 5, 6]
     fig.yaxis.ticker = rows
-    fig.yaxis.major_label_overrides = {y: data[0] for y, data in enumerate(startup)}
+    fig.yaxis.major_label_overrides = {y: data[0] for y, data in zip(rows, startup)}
     fig.yaxis.update(axis_line_color=None, major_tick_line_color=None, major_label_text_font_size='15px')
+    if i == 0:
+        for y, label, color in [(0, '16 processes (Python 3.14)', blue), (3, 'Free-threaded Python 3.14t', orange)]:
+            fig.add_layout(Label(
+                x=0, y=y, text=label, text_baseline='middle',
+                text_color=color, text_font_size='15px', text_font_style='bold',
+            ))
 
-    colors = [muted, ink, orange, blue, blue]
-    p50, p95 = zip(*(data[i + 1] for data in startup))
-    fig.segment(p50, rows, p95, rows, color=colors, line_width=3)
-    for values, align, offset in [(p50, 'right', -5), (p95, 'left', 5)]:
-        fig.segment(values, [y - 0.15 for y in rows], values, [y + 0.15 for y in rows], color=colors, line_width=2)
-        fig.text(
-            values, rows, [f'{v:.0f}' for v in values], text_align=align, x_offset=offset,
-            text_baseline='middle', text_color=colors, text_font_size='15px', text_font_style='bold',
-        )
+    waits = [data[i + 1] for data in startup]
+    fig.hbar(y=rows, right=waits, height=0.62, fill_color=[blue, blue, orange, orange, orange], line_color=None)
+    fig.text(
+        waits, rows, [f'{v:.0f} s' for v in waits], x_offset=6, text_baseline='middle',
+        text_color=ink, text_font_size='15px', text_font_style='bold',
+    )
     return fig
 
 
