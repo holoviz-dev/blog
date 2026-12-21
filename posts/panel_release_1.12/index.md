@@ -293,7 +293,20 @@ Displaying a reactive expression used to add a watcher to every parameter it dep
 
 With [Param 2.6](https://param.holoviz.org/releases.html), each expression watches just its direct inputs. Panel panes and `refs=` subscribe to the expression itself ([#9326](https://github.com/holoviz/panel/pull/9326), [param#1297](https://github.com/holoviz/param/pull/1297)).
 
-<!-- TODO(Philipp): Insert the 1.11 vs 1.12 benchmark results here once the rerun with Param 2.6 is complete. -->
+To see how this and the other performance work in this release add up, we ran Panel's new [asv benchmark suite](https://github.com/holoviz/panel/pull/9444) on Panel 1.11.2 with Param 2.5.0 and on Panel 1.12.0 with Param 2.6.0, on the same machine with Python 3.14 and Bokeh 3.10. Of the 364 benchmarks that both versions can run, 56 got faster, 304 changed by less than 10% and 4 got slower.
+
+| What we measured | 1.11.2 + Param 2.5 | 1.12.0 + Param 2.6 |
+|:-----------------|-------------------:|-------------------:|
+| Streaming 200 tokens into a `ChatFeed` message | 83.2 ms | 35.7 ms |
+| Pushing 10 changes from one slider to 50 rendered sliders through watchers | 189 ms | 91.1 ms |
+| Linking one widget to 200 others with `jslink` | 236 ms | 12.1 ms |
+| Removing and restoring the last of 1,000 `Tabs` | 8.6 ms | 1.0 ms |
+| Inserting and removing one child of a 5,000-child layout | 125 ms | 22.1 ms |
+| 100 notebook updates with 10,000 other views in the document | 35.2 ms | 5.1 ms |
+| Cleaning up 20 `Location` objects that sync 40 parameters each | 385 ms | 1.5 ms |
+| Rendering a first `BootstrapTemplate` in a new process | 53.8 ms | 39.4 ms |
+
+The slower results are `pn.cache` hits, which take about 40 µs (20%) longer per call, and reversing the order of 50 children, about 30 µs slower.
 
 When you replace a view and nothing else holds on to it, Panel now releases its watchers. Changing a filter no longer reruns all the views you've discarded ([#9324](https://github.com/holoviz/panel/pull/9324)). Removing a component from a large page also avoids recomputing the whole Bokeh document ([#9224](https://github.com/holoviz/panel/pull/9224)).
 
