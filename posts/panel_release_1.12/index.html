@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Philipp Rudiger">
+<meta name="dcterms.date" content="2026-12-21">
+<meta name="description" content="Bookmark pages in a Panel app, keep sessions on one server worker and offer code completions from Python with Panel 1.12.">
+
+<title>Panel 1.12.0 Release – HoloViz Blog</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<link href="../../favicon.ico" rel="icon">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-85f7a32731ed2b609fa7be27e34d4366.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-efa69324a174cd1a6c466ccf2a75bd25.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<script>
+    window.goatcounter = {
+        path: function(p) { return location.host + p }
+    }
+</script>
+<script data-goatcounter="https://holoviz.goatcounter.com/count" async="" src="//gc.zgo.at/count.js"></script>
+
+
+<link rel="stylesheet" href="../../custom.css">
+<meta property="og:title" content="Panel 1.12.0 Release – HoloViz Blog">
+<meta property="og:description" content="Bookmark pages in a Panel app, keep sessions on one server worker and offer code completions from Python with Panel 1.12.">
+<meta property="og:image" content="https://blog.holoviz.org/posts/panel_release_1.12/images/collage_1.12.png">
+<meta property="og:site_name" content="HoloViz Blog">
+<meta property="og:image:height" content="1350">
+<meta property="og:image:width" content="2400">
+<meta name="twitter:title" content="Panel 1.12.0 Release – HoloViz Blog">
+<meta name="twitter:description" content="Bookmark pages in a Panel app, keep sessions on one server worker and offer code completions from Python with Panel 1.12.">
+<meta name="twitter:image" content="https://blog.holoviz.org/posts/panel_release_1.12/images/collage_1.12.png">
+<meta name="twitter:site" content="@HoloViz_org">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+
+<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a href="https://holoviz.org" class="navbar-brand navbar-brand-logo">
+    <img src="../../holoviz-logo-unstacked.svg" alt="HoloViz logo." class="navbar-logo light-content">
+    <img src="../../holoviz-logo-unstacked.svg" alt="HoloViz logo." class="navbar-logo dark-content">
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-learn" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Learn</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-learn">    
+        <li>
+    <a class="dropdown-item" href="https://holoviz.org/learn/presentations/index.html">
+ <span class="dropdown-text">Presentations</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://holoviz.org/learn/background.html">
+ <span class="dropdown-text">Background</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://holoviz.org/learn/FAQ.html">
+ <span class="dropdown-text">FAQ</span></a>
+  </li>  
+    </ul>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link" href="https://holoviz.org/tutorial/index.html"> 
+<span class="menu-text">Tutorial</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://examples.holoviz.org/"> 
+<span class="menu-text">Examples</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://holoviz.org/community.html"> 
+<span class="menu-text">Community</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://holoviz.org/contribute.html"> 
+<span class="menu-text">Contribute</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Blog</span></a>
+  </li>  
+  <li class="nav-item dropdown ">
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-about" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">About</span>
+    </a>
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-about">    
+        <li>
+    <a class="dropdown-item" href="https://holoviz.org/about/index.html">
+ <span class="dropdown-text">About Us</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://holoviz.org/about/governance/index.html">
+ <span class="dropdown-text">Governance</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://holoviz.org/about/heps/index.html">
+ <span class="dropdown-text">HEPs</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://holoviz.org/about/roadmap.html">
+ <span class="dropdown-text">Roadmap</span></a>
+  </li>  
+        <li>
+    <a class="dropdown-item" href="https://holoviz.org/about/funding.html">
+ <span class="dropdown-text">Funding</span></a>
+  </li>  
+    </ul>
+  </li>
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools tools-wide">
+    <a href="https://github.com/holoviz" title="HoloViz Github" class="quarto-navigation-tool px-1" aria-label="HoloViz Github"><i class="bi bi-github"></i></a>
+    <a href="https://twitter.com/holoviz_org" title="HoloViz Twitter" class="quarto-navigation-tool px-1" aria-label="HoloViz Twitter"><i class="bi bi-twitter"></i></a>
+    <a href="https://discourse.holoviz.org" title="HoloViz Forum" class="quarto-navigation-tool px-1" aria-label="HoloViz Forum"><i class="bi bi-chat-text"></i></a>
+    <a href="https://discord.gg/UXdtYyGVQX" title="HoloViz Discord" class="quarto-navigation-tool px-1" aria-label="HoloViz Discord"><i class="bi bi-discord"></i></a>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#what-is-panel" id="toc-what-is-panel" class="nav-link active" data-scroll-target="#what-is-panel">What is Panel?</a></li>
+  <li><a href="#new-release" id="toc-new-release" class="nav-link" data-scroll-target="#new-release">New Release!</a></li>
+  <li><a href="#multi-page-apps-with-url-routing" id="toc-multi-page-apps-with-url-routing" class="nav-link" data-scroll-target="#multi-page-apps-with-url-routing">Multi-page apps with URL routing</a></li>
+  <li><a href="#serving-an-app-with-multiple-workers" id="toc-serving-an-app-with-multiple-workers" class="nav-link" data-scroll-target="#serving-an-app-with-multiple-workers">Serving an app with multiple workers</a></li>
+  <li><a href="#free-threading-and-multiple-event-loops" id="toc-free-threading-and-multiple-event-loops" class="nav-link" data-scroll-target="#free-threading-and-multiple-event-loops">Free threading and multiple event loops</a></li>
+  <li><a href="#new-components" id="toc-new-components" class="nav-link" data-scroll-target="#new-components">New components</a></li>
+  <li><a href="#perspective-5.12-and-tabulator-6.7.1" id="toc-perspective-5.12-and-tabulator-6.7.1" class="nav-link" data-scroll-target="#perspective-5.12-and-tabulator-6.7.1">Perspective 5.12 and Tabulator 6.7.1</a></li>
+  <li><a href="#queue-follow-up-questions-in-chat" id="toc-queue-follow-up-questions-in-chat" class="nav-link" data-scroll-target="#queue-follow-up-questions-in-chat">Queue follow-up questions in chat</a></li>
+  <li><a href="#code-themes-and-completions" id="toc-code-themes-and-completions" class="nav-link" data-scroll-target="#code-themes-and-completions">Code themes and completions</a></li>
+  <li><a href="#leaner-reactive-apps-with-param-2.6" id="toc-leaner-reactive-apps-with-param-2.6" class="nav-link" data-scroll-target="#leaner-reactive-apps-with-param-2.6">Leaner reactive apps, with Param 2.6</a></li>
+  <li><a href="#other-improvements" id="toc-other-improvements" class="nav-link" data-scroll-target="#other-improvements">Other improvements</a></li>
+  <li><a href="#upgrading" id="toc-upgrading" class="nav-link" data-scroll-target="#upgrading">Upgrading</a></li>
+  <li><a href="#what-comes-next" id="toc-what-comes-next" class="nav-link" data-scroll-target="#what-comes-next">What comes next</a></li>
+  <li><a href="#changelog" id="toc-changelog" class="nav-link" data-scroll-target="#changelog">Changelog</a>
+  <ul class="collapse">
+  <li><a href="#features" id="toc-features" class="nav-link" data-scroll-target="#features">🚀 Features</a></li>
+  <li><a href="#behaviour-changes" id="toc-behaviour-changes" class="nav-link" data-scroll-target="#behaviour-changes">⚠️ Behaviour changes</a></li>
+  <li><a href="#enhancements" id="toc-enhancements" class="nav-link" data-scroll-target="#enhancements">✨ Enhancements</a></li>
+  <li><a href="#performance" id="toc-performance" class="nav-link" data-scroll-target="#performance">⚡ Performance</a></li>
+  <li><a href="#security" id="toc-security" class="nav-link" data-scroll-target="#security">🔒 Security</a></li>
+  <li><a href="#bug-fixes" id="toc-bug-fixes" class="nav-link" data-scroll-target="#bug-fixes">🐛 Bug Fixes</a></li>
+  <li><a href="#compatibility" id="toc-compatibility" class="nav-link" data-scroll-target="#compatibility">⚙️ Compatibility</a></li>
+  <li><a href="#documentation" id="toc-documentation" class="nav-link" data-scroll-target="#documentation">📚 Documentation</a></li>
+  <li><a href="#testing" id="toc-testing" class="nav-link" data-scroll-target="#testing">🧪 Testing</a></li>
+  </ul></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/holoviz-dev/blog/edit/main/posts/panel_release_1.12/index.md" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/holoviz-dev/blog/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Panel 1.12.0 Release</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">release</div>
+    <div class="quarto-category">panel</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    Bookmark pages in a Panel app, keep sessions on one server worker and offer code completions from Python with Panel 1.12.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Philipp Rudiger </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 21, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><img src="./images/collage_1.12.png" alt="Panel 1.12: a command palette for navigating to a customer URL, SQL completions, two queued chat messages and an expanded traceback." width="100%"></p>
+<section id="what-is-panel" class="level2">
+<h2 class="anchored" data-anchor-id="what-is-panel">What is Panel?</h2>
+<p><a href="https://panel.holoviz.org/">Panel</a> is an open-source Python library for building interactive tools, dashboards and web applications. You can connect a widget to a Python function in a notebook and serve the same code as a web app. Panel is part of <a href="https://holoviz.org">HoloViz</a>.</p>
+</section>
+<section id="new-release" class="level2">
+<h2 class="anchored" data-anchor-id="new-release">New Release!</h2>
+<p>We are happy to announce Panel 1.12.0 and <a href="https://panel-material-ui.holoviz.org/">panel-material-ui</a> 0.18! In Panel 1.12 you can send a colleague a link straight to Globex’s page in your app. They can bookmark it, reload it and use Back and Forward to retrace their steps.</p>
+<p>We’ve also changed how Panel routes sessions when you run multiple server processes, and fixed cases where two callbacks running at once could interfere with each other. In a chat app, you can now queue follow-up questions while the first answer is still streaming.</p>
+<p>Many thanks to <span class="citation" data-cites="philippjfr">@philippjfr</span>, <span class="citation" data-cites="hoxbro">@hoxbro</span>, <span class="citation" data-cites="Adithya6721">@Adithya6721</span>, <span class="citation" data-cites="AaryanRS">@AaryanRS</span>, <span class="citation" data-cites="chetansoni1569">@chetansoni1569</span>, <span class="citation" data-cites="chiruu12">@chiruu12</span>, <span class="citation" data-cites="JoeyTan21">@JoeyTan21</span>, <span class="citation" data-cites="TheoMathurin">@TheoMathurin</span> and <span class="citation" data-cites="Web4everyone32">@Web4everyone32</span>, and a special welcome to our first-time Panel contributors 🎉 <span class="citation" data-cites="abdullahbukhari006">@abdullahbukhari006</span>, <span class="citation" data-cites="ankit-sahoo-10">@ankit-sahoo-10</span>, <span class="citation" data-cites="dineshjingar2001">@dineshjingar2001</span>, <span class="citation" data-cites="Evaloric-ZA">@Evaloric-ZA</span>, <span class="citation" data-cites="FrustratedBoy420">@FrustratedBoy420</span>, <span class="citation" data-cites="goul4rt">@goul4rt</span>, <span class="citation" data-cites="khushalx">@khushalx</span>, <span class="citation" data-cites="Krish260653">@Krish260653</span>, <span class="citation" data-cites="LearnerX16">@LearnerX16</span>, <span class="citation" data-cites="MahnoorAhmed999">@MahnoorAhmed999</span>, <span class="citation" data-cites="manavredhu">@manavredhu</span>, <span class="citation" data-cites="mehzaayesh-alt">@mehzaayesh-alt</span>, <span class="citation" data-cites="MohamedO6">@MohamedO6</span>, <span class="citation" data-cites="riturajthakur1">@riturajthakur1</span>, <span class="citation" data-cites="ruchiwange">@ruchiwange</span>, <span class="citation" data-cites="seagrady22">@seagrady22</span>, <span class="citation" data-cites="SilentVotarry">@SilentVotarry</span>, <span class="citation" data-cites="sparshk13">@sparshk13</span>, <span class="citation" data-cites="SRIVISHNU-SNS">@SRIVISHNU-SNS</span>, <span class="citation" data-cites="varun1006">@varun1006</span>, <span class="citation" data-cites="Vishaltripathi1603">@Vishaltripathi1603</span> and <span class="citation" data-cites="wonderg">@wonderg</span>. Thanks also to <span class="citation" data-cites="philippjfr">@philippjfr</span>, <span class="citation" data-cites="YashAnand69">@YashAnand69</span> and <span class="citation" data-cites="prabhushreyas">@prabhushreyas</span> for their contributions to panel-material-ui 0.18.</p>
+<hr>
+<p>Install Panel with <code>conda install panel</code> or <code>pip install panel</code>. To run the Python snippets below, use <code>pip install -U "panel&gt;=1.12" "panel-material-ui&gt;=0.18" "param&gt;=2.6" pandas</code>. Panel 1.12 supports panel-material-ui 0.16.6 through 0.18.x.</p>
+<hr>
+</section>
+<section id="multi-page-apps-with-url-routing" class="level2">
+<h2 class="anchored" data-anchor-id="multi-page-apps-with-url-routing">Multi-page apps with URL routing</h2>
+<p>You could already use <code>pn.state.location.sync</code> to keep filters in the query string. With <a href="https://github.com/holoviz/panel/pull/9209"><code>sync_path</code></a>, opening <code>/routing/customers/globex</code> sets <code>view</code> to <code>'customers'</code> and <code>customer</code> to <code>'globex'</code>, and changing either parameter updates the URL.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> panel <span class="im">as</span> pn</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> param</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>pn.extension()</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>location <span class="op">=</span> pn.state.location</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> button(label, path):</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pn.ui.Button(label<span class="op">=</span>label, on_click<span class="op">=</span><span class="kw">lambda</span> event: location.navigate(path))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Route(param.Parameterized):</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    view <span class="op">=</span> param.Selector(objects<span class="op">=</span>[<span class="st">'customers'</span>, <span class="st">'settings'</span>])</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    customer <span class="op">=</span> param.Selector(objects<span class="op">=</span>[<span class="st">''</span>, <span class="st">'globex'</span>])</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">@param.depends</span>(<span class="st">'view'</span>, <span class="st">'customer'</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> page(<span class="va">self</span>):</span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="va">self</span>.view <span class="op">==</span> <span class="st">'settings'</span>:</span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="st">'## Settings'</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="va">self</span>.customer:</span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="st">'## Globex</span><span class="ch">\n</span><span class="st">Team plan, 18 seats'</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="st">'## Customers</span><span class="ch">\n</span><span class="st">Choose a customer to see their plan.'</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>route <span class="op">=</span> Route()</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>location.sync_path(route, <span class="st">'/</span><span class="sc">{view}</span><span class="st">/</span><span class="sc">{customer}</span><span class="st">'</span>)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>pn.ui.Row(</span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>    button(<span class="st">'Customers'</span>, <span class="st">'/customers'</span>),</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>    button(<span class="st">'Globex'</span>, <span class="st">'/customers/globex'</span>),</span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>    button(<span class="st">'Settings'</span>, <span class="st">'/settings'</span>),</span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>).servable()</span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>pn.ui.Markdown(route.page).servable()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Save this as <code>routing.py</code> and run <code>panel serve routing.py --subpaths</code>. The <code>--subpaths</code> flag lets the server find the app when you open a link or reload a page below <code>/routing</code>.</p>
+<p>Choose Globex, then Settings. Each call to <code>navigate</code> adds one entry to the browser history without reloading the app. Back restores Globex’s page, and Forward takes you to Settings again.</p>
+<p>See the <a href="https://panel.holoviz.org/en/docs/latest/how_to/state/url.html#sync-the-path">URL guide</a> or <a href="https://panel.holoviz.org/en/docs/latest/tutorials/intermediate/build_multipage_app.html">build a multi-page app</a> with a page for each wind project.</p>
+</section>
+<section id="serving-an-app-with-multiple-workers" class="level2">
+<h2 class="anchored" data-anchor-id="serving-an-app-with-multiple-workers">Serving an app with multiple workers</h2>
+<p>A <strong>process</strong> runs its own copy of the server. Within a process, <strong>threads</strong> (<code>--num-threads</code>) share memory and run your callbacks. On standard Python, threads help when a callback waits for data. On <strong>free-threaded Python</strong> (<code>python3.14t</code>), they can also run Python code on several cores at once. An <strong>event loop</strong> handles messages from the browser and sends updates back.</p>
+<p>On POSIX systems, <code>panel serve routing.py --subpaths --num-procs 4</code> starts four processes. Previously, one process could serve the page and another could open the WebSocket. The second process didn’t know about your session, so it ran the app again.</p>
+<p>In Panel 1.12, <code>--num-procs</code> defaults to <a href="https://github.com/holoviz/panel/pull/9329">sticky routing</a>, so the same process handles both requests.</p>
+<p>When 512 visitors opened our sales dashboard at once, sticky routing eliminated reruns and spread the work more evenly across 16 processes. With sticky routing, 95% of visitors got their first filter response within about <strong>18 seconds</strong>, compared with 61 seconds with a shared socket.</p>
+<figure class="figure">
+<picture> <source media="(prefers-color-scheme: dark)" srcset="images/startup-dark.png"> <img src="images/startup.png" width="100%" alt="Bars show the 95th percentile wait in seconds for 512 visitors at once, then two new visitors per second while 256 others are active. With 16 processes: shared socket 61 and 7, sticky routing 18 and 7. On free-threaded Python, the waits were 120 and 26 with 1 loop and 16 threads, 106 and 3 with 4 loops and 8 threads, and 105 and 13 with 8 loops and 16 threads." class="figure-img"> </picture>
+<figcaption>
+Bars show the 95th percentile of the wait from page request to first filter response on 10 cores, excluding asset downloads and browser rendering. On the right, 256 other visitors kept changing filters.
+</figcaption>
+</figure>
+</section>
+<section id="free-threading-and-multiple-event-loops" class="level2">
+<h2 class="anchored" data-anchor-id="free-threading-and-multiple-event-loops">Free threading and multiple event loops</h2>
+<p>You can now split sessions across <a href="https://github.com/holoviz/panel/pull/9376">multiple event loops</a> in one process. Both free threading and <code>--num-loops</code> are <strong>experimental but ready for testing</strong>. To try four loops sharing eight callback threads, run <code>panel serve routing.py --subpaths --num-loops 4 --num-threads 8</code> on free-threaded Python.</p>
+<p>The loops took longer to open 512 sessions at once because Bokeh runs <strong>one app script at a time</strong> in each process. Once all 512 sessions were open, we measured how many CPU-bound Python callbacks the server could handle per second.</p>
+<figure class="figure">
+<picture> <source media="(prefers-color-scheme: dark)" srcset="images/scaling-dark.png"> <img src="images/scaling.png" width="100%" alt="With 1 ms callbacks, 16 sticky processes handled 4,592 replies per second. With 16 callback threads in one free-threaded process, 8 loops handled 4,048 and 1 loop handled 1,790. With 50 ms callbacks the rates were 183, 166 and 165 respectively." class="figure-img"> </picture>
+<figcaption>
+Median replies per second with 512 active sessions on 10 cores. We used 4, 8 or 16 sticky processes on Python 3.14. On free-threaded Python 3.14, we ran either 1 or 8 loops in one process with the same pool of 4, 8 or 16 callback threads.
+</figcaption>
+</figure>
+<p>With 50 ms callbacks, 16 threads kept all 10 cores busy while the single event loop sat idle most of the time. With 1 ms callbacks, one loop couldn’t keep up, so we used 8 loops to split the work across cores: reading each message, applying the change, then serializing and sending the patch.</p>
+<p>For 1 ms callbacks, 8 loops and 16 threads reached 88% of the throughput of 16 sticky processes using <strong>about a third of the memory</strong>. We measured peak memory across the server in separate runs, counting shared memory proportionally.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Server configuration</th>
+<th style="text-align: right;">Replies/s</th>
+<th style="text-align: right;">Peak memory (MiB)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">16 sticky processes</td>
+<td style="text-align: right;">4,592</td>
+<td style="text-align: right;">1,130</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1 loop, 16 threads</td>
+<td style="text-align: right;">1,790</td>
+<td style="text-align: right;">303</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">8 loops, 16 threads</td>
+<td style="text-align: right;">4,048</td>
+<td style="text-align: right;">371</td>
+</tr>
+</tbody>
+</table>
+<p>Use sticky processes if many visitors arrive at once. For steady traffic on a smaller memory budget, try multiple loops sharing a thread pool (8 loops and 16 threads in our test).</p>
+<p>Please <a href="https://discourse.holoviz.org/">let us know on Discourse</a> how your app performs. Include your Python build, server flags and number of active sessions.</p>
+</section>
+<section id="new-components" class="level2">
+<h2 class="anchored" data-anchor-id="new-components">New components</h2>
+<p><a href="https://panel-material-ui.holoviz.org/releases.html">panel-material-ui 0.18</a> adds four components to <code>pn.ui</code>. The app at the top of this post uses three of them. Pick a plan in the <a href="https://panel-material-ui.holoviz.org/reference/menus/NavigationRail.html"><code>NavigationRail</code></a> to filter the <a href="https://panel-material-ui.holoviz.org/reference/panes/Table.html"><code>Table</code></a>, or press Ctrl+K (⌘K on a Mac) and type the plan name in the <a href="https://panel-material-ui.holoviz.org/reference/menus/CommandPalette.html"><code>CommandPalette</code></a>.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> panel <span class="im">as</span> pn</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>pn.extension()</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>customers <span class="op">=</span> [</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    {<span class="st">'name'</span>: <span class="st">'Acme Corp'</span>, <span class="st">'plan'</span>: <span class="st">'Enterprise'</span>, <span class="st">'seats'</span>: <span class="dv">120</span>},</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    {<span class="st">'name'</span>: <span class="st">'Globex'</span>, <span class="st">'plan'</span>: <span class="st">'Team'</span>, <span class="st">'seats'</span>: <span class="dv">18</span>},</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    {<span class="st">'name'</span>: <span class="st">'Initech'</span>, <span class="st">'plan'</span>: <span class="st">'Team'</span>, <span class="st">'seats'</span>: <span class="dv">25</span>},</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    {<span class="st">'name'</span>: <span class="st">'Umbrella'</span>, <span class="st">'plan'</span>: <span class="st">'Enterprise'</span>, <span class="st">'seats'</span>: <span class="dv">340</span>},</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>items <span class="op">=</span> [</span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    {<span class="st">'label'</span>: <span class="st">'All'</span>, <span class="st">'icon'</span>: <span class="st">'groups'</span>, <span class="st">'badge'</span>: <span class="bu">len</span>(customers)},</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    {<span class="st">'label'</span>: <span class="st">'Team'</span>, <span class="st">'icon'</span>: <span class="st">'group'</span>},</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    {<span class="st">'label'</span>: <span class="st">'Enterprise'</span>, <span class="st">'icon'</span>: <span class="st">'business'</span>},</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>]</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>rail <span class="op">=</span> pn.ui.NavigationRail(items<span class="op">=</span>items, active<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>palette <span class="op">=</span> pn.ui.CommandPalette(items<span class="op">=</span>items)</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>palette.on_click(<span class="kw">lambda</span> item: rail.param.update(active<span class="op">=</span>items.index(item)))</span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> by_plan(active):</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> active <span class="op">==</span> <span class="dv">0</span>:</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> customers</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [c <span class="cf">for</span> c <span class="kw">in</span> customers <span class="cf">if</span> c[<span class="st">'plan'</span>] <span class="op">==</span> items[active][<span class="st">'label'</span>]]</span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> pn.ui.Table(pn.bind(by_plan, rail.param.active), searchable<span class="op">=</span><span class="va">True</span>, columns<span class="op">=</span>[</span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    {<span class="st">'key'</span>: <span class="st">'name'</span>, <span class="st">'label'</span>: <span class="st">'Customer'</span>, <span class="st">'kind'</span>: <span class="st">'person'</span>},</span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    {<span class="st">'key'</span>: <span class="st">'plan'</span>, <span class="st">'label'</span>: <span class="st">'Plan'</span>, <span class="st">'kind'</span>: <span class="st">'chip'</span>},</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>    {<span class="st">'key'</span>: <span class="st">'seats'</span>, <span class="st">'label'</span>: <span class="st">'Seats'</span>, <span class="st">'kind'</span>: <span class="st">'number'</span>},</span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>pn.ui.Page(</span>
+<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>    title<span class="op">=</span><span class="st">'Customers'</span>, header_color<span class="op">=</span><span class="st">'paper'</span>, header<span class="op">=</span>[palette], rail<span class="op">=</span>[rail], main<span class="op">=</span>[table],</span>
+<span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a>).servable()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><img src="./images/command_palette.png" alt="The command palette over the customer table, with All, Team and Enterprise as options." width="80%"></p>
+<p><em>Choose Enterprise and press Enter. The palette sets <code>rail.active</code>, just as if you’d clicked Enterprise in the rail.</em></p>
+<p><code>Table</code> searches, sorts and pages through the rows in the browser. You can pass it a list of records or a DataFrame supported by Narwhals. For more than a few thousand rows or for spreadsheet editing, use <code>Tabulator</code>.</p>
+<p>Pass an exception to <a href="https://panel-material-ui.holoviz.org/reference/panes/Traceback.html"><code>Traceback</code></a> to show a short error message with buttons to expand or copy the traceback:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> panel <span class="im">as</span> pn</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>pn.extension()</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    seats <span class="op">=</span> <span class="bu">int</span>(<span class="st">'eighteen'</span>)</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="cf">except</span> <span class="pp">ValueError</span> <span class="im">as</span> exc:</span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    pn.ui.Traceback(exc, title<span class="op">=</span><span class="st">'Could not read the seat count'</span>).servable()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Panel now lets each design choose how to display errors (<a href="https://github.com/holoviz/panel/pull/9254">#9254</a>). In a Material app, you also get <code>Traceback</code> when a chat callback raises an exception and you’ve set <code>callback_exception='verbose'</code>.</p>
+<p><img src="./images/traceback.png" alt="A ZeroDivisionError in chat with a button to expand the traceback." width="80%"></p>
+<p><em>A division by zero in a chat callback, shown with the Material <code>Traceback</code> component.</em></p>
+<p><code>Page.pending</code> shows a progress bar while the next view loads. You can update the title and favicon as you navigate, and layouts keep their height while the new children render. <code>NestedBreadcrumbs</code> can now search long menus and <code>compact_below</code> lets a button hide its label when a toolbar gets too narrow (<a href="https://github.com/panel-extensions/panel-material-ui/pull/896">panel-material-ui#896</a>, <a href="https://github.com/panel-extensions/panel-material-ui/pull/902">panel-material-ui#902</a>).</p>
+<p><code>RadioBoxGroup</code> and <code>CheckBoxGroup</code> have a <code>card</code> variant. A <code>Dialog</code> focuses its first field and runs its <code>primary_action</code> on Enter, and a temporary <code>Drawer</code> with <code>inline=True</code> can cover just its parent container.</p>
+</section>
+<section id="perspective-5.12-and-tabulator-6.7.1" class="level2">
+<h2 class="anchored" data-anchor-id="perspective-5.12-and-tabulator-6.7.1">Perspective 5.12 and Tabulator 6.7.1</h2>
+<p>The <code>Perspective</code> pane moves from 3.8 to 5.12.0, with WebGL charts and new box, density and map plots (<a href="https://github.com/holoviz/panel/pull/9251">#9251</a>). The browser migrates older chart configurations, and the <code>d3_*</code> plugin names still work. Unless you set <code>theme</code> yourself, the pane follows <code>pn.config.theme</code>. The data grid once again respects <code>editable</code> and <code>selectable</code>.</p>
+<p>With panel-material-ui 0.18, <code>pn.ui.Tabulator</code> looks like a Material data grid, down to the checkboxes, filters and pager. In every design, boolean columns now show ticks, headers line up with their columns and <code>placeholder</code> sets the message for an empty table. Paginated tables show a row counter, and <code>page_size_options</code> lets you choose how many rows to show (<a href="https://github.com/holoviz/panel/pull/9235">#9235</a>, <a href="https://github.com/holoviz/panel/pull/9232">#9232</a>, <a href="https://github.com/holoviz/panel/pull/9233">#9233</a>, <a href="https://github.com/holoviz/panel/pull/9313">#9313</a>).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> panel <span class="im">as</span> pn</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>pn.extension(<span class="st">'tabulator'</span>)</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">'station'</span>: [<span class="st">'Alpha'</span>, <span class="st">'Bravo'</span>, <span class="st">'Charlie'</span>, <span class="st">'Delta'</span>, <span class="st">'Echo'</span>, <span class="st">'Foxtrot'</span>, <span class="st">'Golf'</span>, <span class="st">'Hotel'</span>, <span class="st">'India'</span>, <span class="st">'Juliett'</span>, <span class="st">'Kilo'</span>, <span class="st">'Lima'</span>],</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">'region'</span>: [<span class="st">'North'</span>, <span class="st">'South'</span>, <span class="st">'North'</span>, <span class="st">'East'</span>, <span class="st">'West'</span>, <span class="st">'South'</span>, <span class="st">'East'</span>, <span class="st">'West'</span>, <span class="st">'North'</span>, <span class="st">'South'</span>, <span class="st">'East'</span>, <span class="st">'West'</span>],</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">'output_mw'</span>: [<span class="fl">12.4</span>, <span class="fl">8.1</span>, <span class="fl">15.0</span>, <span class="fl">9.7</span>, <span class="fl">11.2</span>, <span class="fl">6.3</span>, <span class="fl">14.1</span>, <span class="fl">7.8</span>, <span class="fl">10.5</span>, <span class="fl">13.3</span>, <span class="fl">5.9</span>, <span class="fl">9.2</span>],</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">'online'</span>: [<span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">False</span>, <span class="va">True</span>, <span class="va">True</span>, <span class="va">True</span>],</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> pn.ui.Tabulator(</span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    df,</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>    pagination<span class="op">=</span><span class="st">'local'</span>,</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    page_size<span class="op">=</span><span class="dv">5</span>,</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>    page_size_options<span class="op">=</span>[<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">25</span>],</span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    selectable<span class="op">=</span><span class="st">'checkbox'</span>,</span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    show_index<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>    sizing_mode<span class="op">=</span><span class="st">'stretch_width'</span>,</span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>pn.ui.Page(title<span class="op">=</span><span class="st">'Stations'</span>, main<span class="op">=</span>[table]).servable()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><img src="./images/tabulator_material.png" alt="Stations table with Bravo selected and five of twelve rows visible." width="80%"></p>
+<p><em><code>Tabulator</code> under panel-material-ui 0.18, with one row selected, ticks for the boolean column and the page size selector and counter in the footer.</em></p>
+<p><code>theme_classes</code> adds <code>pmui-compact</code> and <code>pmui-comfortable</code> densities and a few other variants; the <a href="https://panel-material-ui.holoviz.org/how_to/style_tabulator.html">Style Tabulator Tables</a> guide lists them.</p>
+</section>
+<section id="queue-follow-up-questions-in-chat" class="level2">
+<h2 class="anchored" data-anchor-id="queue-follow-up-questions-in-chat">Queue follow-up questions in chat</h2>
+<p>While a <code>ChatFeed</code> callback was running, you could block new messages or cancel the response and start over. Set <code>when_busy="queue"</code> to let people send follow-ups without interrupting the answer (<a href="https://github.com/holoviz/panel/pull/9288">#9288</a>). The messages wait above the input and go out together when the answer finishes. Set <code>merge_queued=False</code> for a separate answer to each one.</p>
+<p>In panel-material-ui 0.18 you can edit or remove a message while it waits. Pressing the up arrow in an empty input recalls earlier messages (<a href="https://github.com/panel-extensions/panel-material-ui/pull/890">panel-material-ui#890</a>, <a href="https://github.com/panel-extensions/panel-material-ui/pull/891">panel-material-ui#891</a>).</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> asyncio</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> panel <span class="im">as</span> pn</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>pn.extension()</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="cf">async</span> <span class="kw">def</span> respond(contents, user, instance):</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">await</span> asyncio.sleep(<span class="dv">5</span>)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ss">f'You said: </span><span class="sc">{</span>contents<span class="sc">}</span><span class="ss">'</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>chat <span class="op">=</span> pn.ui.ChatInterface(callback<span class="op">=</span>respond, when_busy<span class="op">=</span><span class="st">'queue'</span>)</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>pn.ui.Page(title<span class="op">=</span><span class="st">'Queued messages'</span>, main<span class="op">=</span>[chat]).servable()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p><img src="./images/chat_queue.png" alt="Two follow-up messages waiting above the chat input." width="80%"></p>
+<p><em>Two follow-up questions queued while the first one is answered.</em></p>
+<p>If you stop a response, the queue goes out with your next message. To interrupt the current response whenever a new message arrives, use <code>when_busy="interrupt"</code>. The old spelling, <code>adaptive=True</code>, still works.</p>
+</section>
+<section id="code-themes-and-completions" class="level2">
+<h2 class="anchored" data-anchor-id="code-themes-and-completions">Code themes and completions</h2>
+<p>A highlighted code block used to have a dark background even on a light page. Now you can give <code>Markdown</code> and <code>CodeEditor</code> the same <code>code_theme</code> and both will follow the page’s light and dark modes (<a href="https://github.com/holoviz/panel/pull/9255">#9255</a>, <a href="https://github.com/holoviz/panel/pull/9269">#9269</a>).</p>
+<p><img src="./images/code_theme_1.12.png" alt="GitHub and Solarized syntax highlighting side by side, with light palettes above and dark palettes below." width="100%"></p>
+<p><em>Each pair shows the same Python code in a Markdown block and a CodeEditor.</em></p>
+<p>The presets are <code>github</code>, <code>gruvbox</code>, <code>paraiso</code>, <code>solarized</code> and <code>stata</code>. You can also use one Pygments style for both modes or pass a <code>(light, dark)</code> pair. In a Material <code>Page</code>, set <code>theme_config={'code': 'solarized'}</code> to theme code blocks throughout the page (<a href="https://github.com/panel-extensions/panel-material-ui/pull/888">panel-material-ui#888</a>).</p>
+<p>You can now supply completions to <code>CodeEditor</code> from a list or a Python function that takes the prefix at the cursor. Try typing a space and then <code>out</code> after <code>SELECT</code>. When <code>output_mw</code> appears at the top of the list, press Enter to insert the column name:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> panel <span class="im">as</span> pn</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>pn.extension(<span class="st">'codeeditor'</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>query <span class="op">=</span> <span class="st">'SELECT'</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>editor <span class="op">=</span> pn.ui.CodeEditor(</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    value<span class="op">=</span>query, language<span class="op">=</span><span class="st">'sql'</span>, cursor<span class="op">=</span>(<span class="dv">0</span>, <span class="bu">len</span>(query)), code_theme<span class="op">=</span><span class="st">'github'</span>,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    completions<span class="op">=</span>[<span class="st">'station'</span>, <span class="st">'region'</span>, <span class="st">'output_mw'</span>, <span class="st">'online'</span>],</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>example <span class="op">=</span> pn.pane.Markdown(<span class="st">'```sql</span><span class="ch">\n</span><span class="st">SELECT output_mw FROM stations</span><span class="ch">\n</span><span class="st">```'</span>, code_theme<span class="op">=</span><span class="st">'github'</span>)</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>pn.ui.Page(title<span class="op">=</span><span class="st">'Queries'</span>, main<span class="op">=</span>[example, editor]).servable()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The editor also has <code>focus()</code>, <code>goto()</code> and a two-way <code>cursor</code>. You can bind shortcuts to <code>run</code> and <code>format</code> and use <code>replace()</code> to make an edit the user can undo (<a href="https://github.com/holoviz/panel/pull/9323">#9323</a>, <a href="https://github.com/holoviz/panel/pull/9332">#9332</a>).</p>
+</section>
+<section id="leaner-reactive-apps-with-param-2.6" class="level2">
+<h2 class="anchored" data-anchor-id="leaner-reactive-apps-with-param-2.6">Leaner reactive apps, with Param 2.6</h2>
+<p>Displaying a reactive expression used to add a watcher to every parameter it depended on. If ten views displayed the same calculation, each input to that calculation got ten more watchers.</p>
+<p>With <a href="https://param.holoviz.org/releases.html">Param 2.6</a>, each expression watches just its direct inputs. Panel panes and <code>refs=</code> subscribe to the expression itself (<a href="https://github.com/holoviz/panel/pull/9326">#9326</a>, <a href="https://github.com/holoviz/param/pull/1297">param#1297</a>).</p>
+<p>To see how this and the other performance work in this release add up, we ran Panel’s new <a href="https://github.com/holoviz/panel/pull/9444">asv benchmark suite</a> on Panel 1.11.2 with Param 2.5.0 and on Panel 1.12.0 with Param 2.6.0, on the same machine with Python 3.14 and Bokeh 3.10. Of the 364 benchmarks that both versions can run, 56 got faster, 304 changed by less than 10% and 4 got slower.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 31%">
+<col style="width: 34%">
+<col style="width: 34%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">What we measured</th>
+<th style="text-align: right;">1.11.2 + Param 2.5</th>
+<th style="text-align: right;">1.12.0 + Param 2.6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Streaming 200 tokens into a <code>ChatFeed</code> message</td>
+<td style="text-align: right;">83.2 ms</td>
+<td style="text-align: right;">35.7 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Pushing 10 changes from one slider to 50 rendered sliders through watchers</td>
+<td style="text-align: right;">189 ms</td>
+<td style="text-align: right;">91.1 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Linking one widget to 200 others with <code>jslink</code></td>
+<td style="text-align: right;">236 ms</td>
+<td style="text-align: right;">12.1 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Removing and restoring the last of 1,000 <code>Tabs</code></td>
+<td style="text-align: right;">8.6 ms</td>
+<td style="text-align: right;">1.0 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Inserting and removing one child of a 5,000-child layout</td>
+<td style="text-align: right;">125 ms</td>
+<td style="text-align: right;">22.1 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">100 notebook updates with 10,000 other views in the document</td>
+<td style="text-align: right;">35.2 ms</td>
+<td style="text-align: right;">5.1 ms</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Cleaning up 20 <code>Location</code> objects that sync 40 parameters each</td>
+<td style="text-align: right;">385 ms</td>
+<td style="text-align: right;">1.5 ms</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Rendering a first <code>BootstrapTemplate</code> in a new process</td>
+<td style="text-align: right;">53.8 ms</td>
+<td style="text-align: right;">39.4 ms</td>
+</tr>
+</tbody>
+</table>
+<p>The slower results are <code>pn.cache</code> hits, which take about 40 µs (20%) longer per call, and reversing the order of 50 children, about 30 µs slower.</p>
+<p>When you replace a view and nothing else holds on to it, Panel now releases its watchers. Changing a filter no longer reruns all the views you’ve discarded (<a href="https://github.com/holoviz/panel/pull/9324">#9324</a>). Removing a component from a large page also avoids recomputing the whole Bokeh document (<a href="https://github.com/holoviz/panel/pull/9224">#9224</a>).</p>
+</section>
+<section id="other-improvements" class="level2">
+<h2 class="anchored" data-anchor-id="other-improvements">Other improvements</h2>
+<ul>
+<li>When two people edit a shared widget, Panel now <a href="https://github.com/holoviz/panel/pull/9348">queues each session’s edits separately</a>. A <a href="https://github.com/holoviz/panel/pull/9350">slow bound function</a> can no longer overwrite a newer result. In Param 2.6, <a href="https://github.com/holoviz/param/pull/1269">batching events in one thread</a> no longer holds up notifications in another.</li>
+<li>If a <a href="https://panel.holoviz.org/en/docs/latest/how_to/server/proxy.html#the-proxy-renames-an-app-path">trusted reverse proxy</a> renames an app, <a href="https://github.com/holoviz/panel/pull/9338"><code>--use-xheaders --use-forwarded-uri</code></a> returns visitors to the public URL after login. Only enable these flags if the proxy sets or strips the headers and clients can’t bypass it.</li>
+<li>On the ASGI server, static assets now carry <code>ETag</code> and <code>Last-Modified</code> headers and are served gzip-compressed, so <code>bokeh.min.js</code> shrinks from 1.39 MB to 0.39 MB for browsers that accept it (<a href="https://github.com/holoviz/panel/pull/9391">#9391</a>, <a href="https://github.com/holoviz/panel/pull/9433">#9433</a>).</li>
+<li><a href="https://github.com/holoviz/panel/pull/9384"><code>--websocket-nodelay</code></a> can speed up small widget updates but may reduce throughput for large ones.</li>
+<li><code>@param.depends(..., watch=True)</code> now watches reactive expressions and bound functions, and <code>expr.rx.dependencies</code> lists the parameters an expression depends on (<a href="https://github.com/holoviz/param/pull/1281">param#1281</a>, <a href="https://github.com/holoviz/param/pull/1283">param#1283</a>).</li>
+<li>Calling <code>pn.extension()</code> in every session no longer adds duplicate extensions. Panel also generates signatures for component classes defined by extension hooks or between calls (<a href="https://github.com/holoviz/panel/pull/9319">#9319</a>).</li>
+<li><code>Tabs</code> and <code>Accordion</code> have a public <code>labels</code> property to read and set their titles (<a href="https://github.com/holoviz/panel/pull/9212">#9212</a>).</li>
+<li><code>panel compile</code> can leave imports listed in <code>_esm_externals</code> to the import map. A custom <code>MaterialUIComponent</code> can share panel-material-ui’s React and Material UI instead of bundling its own copies (<a href="https://github.com/holoviz/panel/pull/9230">#9230</a>, <a href="https://github.com/panel-extensions/panel-material-ui/pull/870">panel-material-ui#870</a>).</li>
+<li>When one entry of a component’s import map conflicts with a module already loaded, Panel now drops only that entry instead of the whole map (<a href="https://github.com/holoviz/panel/pull/9290">#9290</a>).</li>
+<li><code>panel serve</code> no longer imports every installed REST provider package for each app, which let one installed package change the design of unrelated apps (<a href="https://github.com/holoviz/panel/pull/9261">#9261</a>).</li>
+<li>The <code>DeckGL</code> pane shows a message when WebGL is unavailable (<a href="https://github.com/holoviz/panel/pull/9161">#9161</a>), and <code>Tqdm</code> follows the session’s design and theme (<a href="https://github.com/holoviz/panel/pull/9253">#9253</a>).</li>
+<li>The main gallery shows <code>pn.ui</code> examples with links to their classic counterparts. We’ve also added sections for custom components and Panel extensions (<a href="https://github.com/holoviz/panel/pull/9334">#9334</a>, <a href="https://github.com/holoviz/panel/pull/9248">#9248</a>, <a href="https://github.com/holoviz/panel/pull/9286">#9286</a>).</li>
+</ul>
+<p>We’ve fixed updates that arrived while a <code>Perspective</code> viewer was loading, <code>Styler</code> styles and filters on hierarchical <code>Tabulator</code> rows, and blurry interactive Matplotlib plots on high-resolution screens.</p>
+</section>
+<section id="upgrading" class="level2">
+<h2 class="anchored" data-anchor-id="upgrading">Upgrading</h2>
+<ul>
+<li><code>Perspective</code> tables are editable by default again. Since Perspective 3.x, the grid had ignored <code>editable=True</code>. Pass <code>editable=False</code> to keep a table read-only (<a href="https://github.com/holoviz/panel/pull/9251">#9251</a>).</li>
+<li><code>Tabulator</code> headers now follow their column’s alignment unless you specify <code>header_align</code>. Set <code>header_align='left'</code> to restore the previous alignment (<a href="https://github.com/holoviz/panel/pull/9232">#9232</a>).</li>
+<li><code>Tabulator</code> renders boolean columns without a formatter as a tick for <code>True</code> and nothing for <code>False</code>; pass <code>formatters={'col': {'type': 'plaintext'}}</code> to keep the text (<a href="https://github.com/holoviz/panel/pull/9233">#9233</a>).</li>
+<li><code>Tabulator.value</code> and <code>DataFrame.value</code> now reject invalid inputs as soon as you assign them. Use <code>None</code> or an eager DataFrame supported by Narwhals, such as a pandas or Polars DataFrame or a PyArrow table (<a href="https://github.com/holoviz/panel/pull/9216">#9216</a>).</li>
+<li>Sliders, numeric inputs and players now raise a <code>ValueError</code> for <code>step &lt;= 0</code> (<a href="https://github.com/holoviz/panel/pull/9265">#9265</a>).</li>
+<li>Assigning to a <code>GridSpec</code> now raises an <code>IndexError</code> for negative indices, empty or reversed slices, or a slice step other than 1 (<a href="https://github.com/holoviz/panel/pull/9264">#9264</a>).</li>
+<li><code>pn.state.block_expiration()</code> and <code>unblock_expiration()</code> now affect only the current session. If you need to keep several sessions alive, call them in each session (<a href="https://github.com/holoviz/panel/pull/9347">#9347</a>).</li>
+<li>Routes ending in <code>{name:path}</code> now also match their bare prefix and take lower priority than other routes. With <code>--subpaths</code>, check the full path in <code>authorize_callback</code>, including pages below the app route. <code>pn.state.rel_path</code> no longer changes when the URL path changes (<a href="https://github.com/holoviz/panel/pull/9209">#9209</a>).</li>
+<li><code>Location.sync</code> and <code>sync_path</code> raise a <code>ValueError</code> when asked to sync a parameter that holds a file or a constant or read-only parameter. Syncing a whole object skips such parameters (<a href="https://github.com/holoviz/panel/pull/9292">#9292</a>, <a href="https://github.com/holoviz/panel/pull/9416">#9416</a>).</li>
+<li>With <code>--subpaths</code>, two routes that resolve to the same subpath route now raise a <code>ValueError</code>, and index links keep the route as you wrote it (<a href="https://github.com/holoviz/panel/pull/9423">#9423</a>).</li>
+<li>If an app factory passed to <code>pn.serve</code> fails at startup, the browser shows a generic message and the server logs the traceback. Set <code>pn.config.autoreload = True</code> to see it in the browser (<a href="https://github.com/holoviz/panel/pull/9410">#9410</a>).</li>
+<li>With <code>oauth_refresh_tokens</code>, Panel now treats an opaque access token with a missing or mismatched expiry cookie as expired, so some users may need one refresh or a new login. Exception handlers for a failed <code>PasswordInput</code> update receive a <code>RuntimeError</code> without the password (<a href="https://github.com/holoviz/panel/pull/9439">#9439</a>, <a href="https://github.com/holoviz/panel/pull/9438">#9438</a>).</li>
+<li>In panel-material-ui 0.18, outlined widgets with floating labels are 4px taller with the default margin. <code>Dialog</code>, <code>Popup</code> and <code>Backdrop</code> no longer take up space in their parent layout. A column <code>FlexBox</code> now fits its contents unless you ask it to stretch with <code>sizing_mode="stretch_height"</code>.</li>
+</ul>
+</section>
+<section id="what-comes-next" class="level2">
+<h2 class="anchored" data-anchor-id="what-comes-next">What comes next</h2>
+<p>We plan to make the Material components the default in Panel 2.0. If you have questions or want to share what you built, join us on <a href="https://discourse.holoviz.org/">Discourse</a> or <a href="https://discord.gg/AXRHnJU6sP">Discord</a>, and please report bugs and ideas on <a href="https://github.com/holoviz/panel/issues">GitHub</a>.</p>
+</section>
+<section id="changelog" class="level2">
+<h2 class="anchored" data-anchor-id="changelog">Changelog</h2>
+<p>For the full list of changes, see the <a href="https://github.com/holoviz/panel/releases/tag/v1.12.0">Panel 1.12.0 changelog</a> and the <a href="https://panel-material-ui.holoviz.org/releases.html">panel-material-ui 0.18.0 release notes</a>.</p>
+<section id="features" class="level3">
+<h3 class="anchored" data-anchor-id="features">🚀 Features</h3>
+<ul>
+<li>Map parameters to the URL path with <code>pn.state.location.sync_path(obj, '/projects/{project}')</code>. Serve the app with <code>panel serve app.py --subpaths</code> or <code>pn.serve(app, subpaths=True)</code> so a bookmarked path also works on reload. Use <code>location.url()</code> to build links relative to the app and <code>location.navigate()</code> to change the path, query and fragment in one history entry (<a href="https://github.com/holoviz/panel/pull/9209">#9209</a>, <a href="https://github.com/holoviz/panel/pull/9267">#9267</a>, <a href="https://github.com/holoviz/panel/pull/9270">#9270</a>)
+<ul>
+<li>With <code>--subpaths</code>, <code>authorize_callback</code> receives the full request path. Check both the protected route and its subpaths, e.g.&nbsp;<code>path == '/admin' or path.startswith('/admin/')</code></li>
+<li>To return HTTP 404 with your own page for a missing route, call <code>pn.state.set_response_status(404)</code> before Panel serves the page</li>
+</ul></li>
+<li>Add <code>focus()</code>, <code>goto()</code>, a two-way <code>cursor</code> and undoable <code>replace()</code> edits to <code>CodeEditor</code>. Supply <code>completions</code> as a list or a Python function of the prefix, and set <code>run_key</code> and <code>format_key</code> to trigger the <code>run</code> and <code>format</code> events (<a href="https://github.com/holoviz/panel/pull/9323">#9323</a>, <a href="https://github.com/holoviz/panel/pull/9332">#9332</a>, <a href="https://github.com/holoviz/panel/pull/9333">#9333</a>)</li>
+<li>Set <code>when_busy='queue'</code> on <code>ChatFeed</code> or <code>ChatInterface</code> to hold new messages until the current callback finishes. The default is still <code>'block'</code>, and <code>'interrupt'</code> is equivalent to <code>adaptive=True</code> (<a href="https://github.com/holoviz/panel/pull/9288">#9288</a>)</li>
+<li>Add WebGL charts to <code>Perspective</code>, including box plots, density plots and maps. Existing <code>d3_*</code> plugin names select the corresponding new charts (<a href="https://github.com/holoviz/panel/pull/9251">#9251</a>)</li>
+</ul>
+</section>
+<section id="behaviour-changes" class="level3">
+<h3 class="anchored" data-anchor-id="behaviour-changes">⚠️ Behaviour changes</h3>
+<ul>
+<li><p>On POSIX, <code>panel serve --num-procs N</code> now uses sticky routing so a reconnect can return to the worker that owns the session. Pass <code>--num-procs-mode shared</code> to keep the previous behaviour. Panel warns and falls back to shared mode with TLS or <code>--unix-socket</code> (<a href="https://github.com/holoviz/panel/pull/9329">#9329</a>)</p></li>
+<li><p>A route such as <code>/files/{name:path}</code> now also matches <code>/files</code>. Tornado checks static files and other server endpoints first. Among equally specific app routes, it tries routes ending in <code>{name:path}</code> last. Unmatched optional groups no longer appear as <code>"None"</code> in <code>pn.state.route_params</code> (<a href="https://github.com/holoviz/panel/pull/9209">#9209</a>)</p></li>
+<li><p>Back and Forward now update parameters synced with the path or query string. <code>pn.state.location.query_params</code> reflects the current query, but <code>pn.state.rel_path</code> no longer changes with the pathname. Use <code>navigate(query=...)</code> to replace the entire query or <code>update_query()</code> to change individual keys. Pass <code>replace=True</code> to <code>sync()</code>, <code>sync_path()</code> or <code>navigate()</code> to avoid adding a history entry. Changing the theme in a Fast template no longer adds one (<a href="https://github.com/holoviz/panel/pull/9209">#9209</a>, <a href="https://github.com/holoviz/panel/pull/9214">#9214</a>)</p></li>
+<li><p><code>Perspective</code> now honours <code>editable=True</code>, the default, so users can edit datagrid cells. Edits stay in the browser and do not update the Python data. For a read-only grid, set <code>editable=False</code> and use <code>selectable</code> to control row selection. Unless you set <code>theme</code>, the pane follows <code>pn.config.theme</code> (<a href="https://github.com/holoviz/panel/pull/9251">#9251</a>)</p></li>
+<li><p><code>Tabulator</code> headers now follow their column’s alignment. Set <code>header_align='left'</code> for the old alignment. Boolean columns now show a tick for true and a blank for false unless you supply a formatter. Users can no longer sort by the generated expand or button columns (<a href="https://github.com/holoviz/panel/pull/9232">#9232</a>, <a href="https://github.com/holoviz/panel/pull/9233">#9233</a>)</p></li>
+<li><p><code>Tabulator</code> and the <code>DataFrame</code> widget now validate <code>value</code> before assignment. Pass an eager DataFrame supported by Narwhals or <code>None</code>. A Series, dictionary or lazy frame raises <code>ValueError</code> and leaves the previous value in place (<a href="https://github.com/holoviz/panel/pull/9216">#9216</a>)</p></li>
+<li><p>Sliders, numeric inputs and <code>Player</code> now reject <code>step &lt;= 0</code> with a <code>ValueError</code>. Assigning to <code>GridSpec</code> with a negative index, an empty or reversed slice or a slice step other than 1 raises <code>IndexError</code> (<a href="https://github.com/holoviz/panel/pull/9265">#9265</a>, <a href="https://github.com/holoviz/panel/pull/9264">#9264</a>)</p></li>
+<li><p>Image, PDF, audio and video panes now validate changes to <code>object</code> just as they do on construction and keep the previous object if the new one is invalid (<a href="https://github.com/holoviz/panel/pull/9293">#9293</a>)</p></li>
+<li><p><code>pn.state.block_expiration()</code> and <code>pn.state.unblock_expiration()</code> now affect only the current session. Call them in each session you want to keep alive (<a href="https://github.com/holoviz/panel/pull/9347">#9347</a>)</p></li>
+<li><p>From a worker thread without an event loop, <code>pn.state.schedule_task()</code> now uses the event loop of a running Panel server. Start the server first or the call raises <code>RuntimeError</code> (<a href="https://github.com/holoviz/panel/pull/9345">#9345</a>)</p></li>
+<li><p><code>location.sync(obj)</code> now skips parameters that cannot be represented safely in the URL. Explicitly syncing a file-backed pane’s <code>object</code> or a <code>FileDownload</code> widget’s <code>file</code> or <code>data</code> raises <code>ValueError</code> (<a href="https://github.com/holoviz/panel/pull/9292">#9292</a>)</p></li>
+<li><p>Chat now renders typed or edited messages and uploaded <code>text/*</code> files as Markdown by default, so typing an image URL leaves it as text. Only text panes and text inputs show the edit icon (<a href="https://github.com/holoviz/panel/pull/9294">#9294</a>)</p></li>
+<li><p>For generators, the loading indicator now clears after the first yield instead of waiting for the generator to finish (<a href="https://github.com/holoviz/panel/pull/9245">#9245</a>)</p></li>
+<li><p><code>panel serve</code> imports only the REST provider requested with <code>--rest-provider</code>. If your app relies on import side effects from another provider, import it explicitly (<a href="https://github.com/holoviz/panel/pull/9261">#9261</a>)</p></li>
+<li><p><code>location.sync(obj)</code> now skips constant and read-only parameters and, while an app is being built, no longer adds missing defaults to <code>location.search</code> or <code>location.query_params</code>. A query parameter in the link wins over a reset made by a path watcher on load and on Back or Forward, and if the link omits it the reset stands. With <code>reload=True</code>, the browser’s initial query wins. Single-page apps keep query edits made during setup or <code>pn.state.onload</code> (<a href="https://github.com/holoviz/panel/pull/9416">#9416</a>, <a href="https://github.com/holoviz/panel/pull/9428">#9428</a>)</p></li>
+<li><p>With <code>--subpaths</code>, index links, titles, redirects and startup URLs keep the app’s route as you wrote it instead of Tornado’s escaped form, e.g.&nbsp;<code>./sales-q4</code> rather than <code>./sales\-q4</code>. If two routes resolve to the same subpath route, Panel raises a <code>ValueError</code> naming both (<a href="https://github.com/holoviz/panel/pull/9423">#9423</a>)</p></li>
+<li><p>If an app factory passed to <code>pn.serve</code> raises during startup, the browser shows a generic message and the server logs the traceback. Set <code>pn.config.autoreload = True</code> to show the traceback in the browser during development (<a href="https://github.com/holoviz/panel/pull/9410">#9410</a>)</p></li>
+</ul>
+</section>
+<section id="enhancements" class="level3">
+<h3 class="anchored" data-anchor-id="enhancements">✨ Enhancements</h3>
+<ul>
+<li>Extend <code>pn.ui</code> with <code>Folium</code> and <code>WebP</code>, and with <code>NavigationRail</code>, <code>Table</code>, <code>Traceback</code> and <code>CommandPalette</code> when the installed version of panel-material-ui provides them (<a href="https://github.com/holoviz/panel/pull/9296">#9296</a>, <a href="https://github.com/holoviz/panel/pull/9211">#9211</a>, <a href="https://github.com/holoviz/panel/pull/9241">#9241</a>, <a href="https://github.com/holoviz/panel/pull/9262">#9262</a>, <a href="https://github.com/holoviz/panel/pull/9295">#9295</a>)</li>
+<li>Set <code>code_theme</code> on <code>Markdown</code> and <code>CodeEditor</code> to use the same syntax highlighting in both. Choose a preset such as <code>'github'</code> that follows the page’s light or dark mode, a Pygments style or a pair of styles. <code>panel.theme.code.code_theme_palettes()</code> returns the resolved colours (<a href="https://github.com/holoviz/panel/pull/9255">#9255</a>, <a href="https://github.com/holoviz/panel/pull/9269">#9269</a>, <a href="https://github.com/holoviz/panel/pull/9268">#9268</a>)</li>
+<li>Show the visible row range and total row count on paginated <code>Tabulator</code> tables. Set <code>page_size_options</code> to let users choose the number of rows per page and <code>placeholder</code> to show plain text when the table is empty (<a href="https://github.com/holoviz/panel/pull/9233">#9233</a>, <a href="https://github.com/holoviz/panel/pull/9313">#9313</a>, <a href="https://github.com/holoviz/panel/pull/9270">#9270</a>)</li>
+<li>Read the labels of <code>Tabs</code> and <code>Accordion</code> in order with <code>labels</code>, and inspect the pane currently displayed by a bound function or reference with <code>current_pane</code> (<a href="https://github.com/holoviz/panel/pull/9212">#9212</a>, <a href="https://github.com/holoviz/panel/pull/9222">#9222</a>)</li>
+<li>Let designs supply components by role through <code>Design.component_roles</code> and <code>Design.resolve_role()</code>. Panel uses the <code>'traceback'</code> role to display errors (<a href="https://github.com/holoviz/panel/pull/9254">#9254</a>)</li>
+<li>Declare imports in <code>ReactiveESM._esm_externals</code> to let the browser resolve them from the import map instead of bundling a second copy with <code>panel compile</code>. Recompile shared bundles to include mappings from all components (<a href="https://github.com/holoviz/panel/pull/9230">#9230</a>, <a href="https://github.com/holoviz/panel/pull/9363">#9363</a>)</li>
+</ul>
+</section>
+<section id="performance" class="level3">
+<h3 class="anchored" data-anchor-id="performance">⚡ Performance</h3>
+<ul>
+<li>Once Param 2.6 is released, Panel will watch reactive expressions directly in function and method panes and in <code>refs=</code> instead of watching every input (<a href="https://github.com/holoviz/panel/pull/9326">#9326</a>)</li>
+<li>Detach removed models without walking the entire Bokeh document and apply design styles only to newly added children (<a href="https://github.com/holoviz/panel/pull/9224">#9224</a>, <a href="https://github.com/holoviz/panel/pull/9225">#9225</a>)</li>
+<li>Share columns with Bokeh instead of keeping extra copies when streaming and patching <code>Perspective</code> data (<a href="https://github.com/holoviz/panel/pull/9218">#9218</a>)</li>
+<li>Avoid recording duplicate extensions on repeated calls to <code>pn.extension()</code> (<a href="https://github.com/holoviz/panel/pull/9319">#9319</a>)</li>
+<li>On the Tornado server, opt in to <code>TCP_NODELAY</code> with <code>pn.serve(app, websocket_nodelay=True)</code> or <code>panel serve app.py --websocket-nodelay</code>. This can reduce latency for small WebSocket messages at the cost of sending more TCP segments during bulk transfers (<a href="https://github.com/holoviz/panel/pull/9384">#9384</a>)</li>
+<li>Serve gzip-compressed BokehJS and other static assets from the ASGI server when the browser accepts them, caching the compressed result. This reduces the transfer for <code>bokeh.min.js</code> from 1.39 MB to 0.39 MB (<a href="https://github.com/holoviz/panel/pull/9433">#9433</a>)</li>
+<li>Register JS links up to 23 times faster on a slider with many targets, select children of <code>ReactiveESM</code> components about 8 times faster and skip unchanged model counts and repeated notebook comm lookups when layouts change (<a href="https://github.com/holoviz/panel/pull/9434">#9434</a>, <a href="https://github.com/holoviz/panel/pull/9432">#9432</a>)</li>
+<li>Watch each parameter once per <code>Tabulator</code> when several filters share it, and index previous titles when replacing the contents of <code>Tabs</code> and <code>Accordion</code> (<a href="https://github.com/holoviz/panel/pull/9430">#9430</a>, <a href="https://github.com/holoviz/panel/pull/9431">#9431</a>)</li>
+<li>Reuse queued rows in <code>ChatInterface</code> and the <code>Markdown</code> pane in <code>ChatMessage</code> while a response streams. Appending 40 queued messages builds 40 rows instead of 820 (<a href="https://github.com/holoviz/panel/pull/9429">#9429</a>)</li>
+<li>Apply a <code>Location</code> query only to the newly registered object in <code>location.sync()</code> and detach watchers on session teardown without rewriting the URL (<a href="https://github.com/holoviz/panel/pull/9428">#9428</a>)</li>
+<li>Stream the disk-cache LRU scan instead of loading every cached payload at once, which lowered peak memory about 30 times in a 64-entry benchmark. Thanks to <span class="citation" data-cites="Web4everyone32">@Web4everyone32</span> (<a href="https://github.com/holoviz/panel/pull/9400">#9400</a>)</li>
+</ul>
+</section>
+<section id="security" class="level3">
+<h3 class="anchored" data-anchor-id="security">🔒 Security</h3>
+<ul>
+<li>In apps that synced a <code>FileDownload</code> widget or a file-backed pane with the URL, users could change the query string to choose which server file Panel sent to the browser or which URL a pane loaded. This was possible even when the app called <code>location.sync(widget)</code> without a parameter list. Panel now blocks URL sync for the widget’s <code>file</code> and the pane’s <code>object</code> (<a href="https://github.com/holoviz/panel/pull/9292">#9292</a>)</li>
+<li>With <code>oauth_refresh_tokens</code>, Panel accepted an opaque access token when its expiry cookie was missing or unreadable. It now refreshes the token or asks the user to sign in again when it cannot establish a deadline, and the signed cookie binds the deadline to the access token. Users with an opaque token and an old expiry cookie may need one refresh or a new login (<a href="https://github.com/holoviz/panel/pull/9439">#9439</a>)</li>
+<li>Keep <code>PasswordInput</code> values out of debug logs. Exception handlers now receive a <code>RuntimeError</code> for failed password updates that names the original exception type but omits its message and traceback (<a href="https://github.com/holoviz/panel/pull/9438">#9438</a>)</li>
+</ul>
+</section>
+<section id="bug-fixes" class="level3">
+<h3 class="anchored" data-anchor-id="bug-fixes">🐛 Bug Fixes</h3>
+<section id="threaded-and-free-threaded-apps" class="level4">
+<h4 class="anchored" data-anchor-id="threaded-and-free-threaded-apps">Threaded and free-threaded apps</h4>
+<ul>
+<li>Initialise each session and run its <code>onload</code> callbacks only once, even when several requests arrive for the same reusable session (<a href="https://github.com/holoviz/panel/pull/9343">#9343</a>, <a href="https://github.com/holoviz/panel/pull/9347">#9347</a>)</li>
+<li>Keep overlapping document holds until the last worker exits, preserve all changes if any hold requests <code>collect</code> and avoid echoing Python updates back as browser events (<a href="https://github.com/holoviz/panel/pull/9347">#9347</a>, <a href="https://github.com/holoviz/panel/pull/9282">#9282</a>, <a href="https://github.com/holoviz/panel/pull/9366">#9366</a>)</li>
+<li>Prevent workers and scheduled tasks from inheriting another session’s document and schedule each task name only once across threads (<a href="https://github.com/holoviz/panel/pull/9345">#9345</a>)</li>
+<li>Process edits to shared widgets in the session that made them (<a href="https://github.com/holoviz/panel/pull/9348">#9348</a>)</li>
+<li>Keep template designs local to each document and apply updates that arrive while a shared component renders (<a href="https://github.com/holoviz/panel/pull/9349">#9349</a>)</li>
+<li>Discard stale callback results and prevent concurrent layout appends from overwriting one another (<a href="https://github.com/holoviz/panel/pull/9350">#9350</a>)</li>
+<li>Avoid deadlocks when callable children or <code>objects</code> watchers update another layout (<a href="https://github.com/holoviz/panel/pull/9362">#9362</a>)</li>
+<li>Process <code>CodeEditor</code> edits and shortcuts in order so <code>run</code> and <code>format</code> use the latest text (<a href="https://github.com/holoviz/panel/pull/9363">#9363</a>)</li>
+<li>Scope custom <code>pn.cache</code> hash functions to the call that supplied them and synchronise cache creation and eviction (<a href="https://github.com/holoviz/panel/pull/9344">#9344</a>)</li>
+<li>Keep cache keys distinct for nested functions with custom hashers. With <code>pn.cache(per_session=True)</code>, calling <code>.clear()</code> now clears only the current session’s results (<a href="https://github.com/holoviz/panel/pull/9360">#9360</a>)</li>
+<li>Give concurrent notebook runs separate Matplotlib figures and cell output buffers, limit <code>safe_embed</code> to the current embed and serialise PNG exports that share a browser. Run <code>snakeviz</code> and <code>memray</code> profiles one session at a time (<a href="https://github.com/holoviz/panel/pull/9351">#9351</a>, <a href="https://github.com/holoviz/panel/pull/9359">#9359</a>)</li>
+<li>Keep views of a shared component updating when one of them closes, and stop reactive updates from outliving their inputs. Queued streams, patches and pane updates skip closed views, relabelling <code>Tabs</code> or <code>Accordion</code> keeps the binding to <code>objects</code> and a synchronous <code>ParamRef</code> function that returns <code>Skip</code> keeps the previous result (<a href="https://github.com/holoviz/panel/pull/9418">#9418</a>)</li>
+<li>Keep linked <code>DataModel</code> and <code>ReactiveESM</code> components in sync with Python by ignoring their own echoed writes and superseded edits, and keep frozen documents and notebook comms consistent when document holds overlap (<a href="https://github.com/holoviz/panel/pull/9417">#9417</a>, <a href="https://github.com/holoviz/panel/pull/9414">#9414</a>)</li>
+<li>Tie periodic callbacks, <code>onload</code> callbacks and scheduled tasks to their own run and session. A restarted periodic callback no longer inherits the previous run’s counter, and <code>onload</code> runs every callback before it reports errors (<a href="https://github.com/holoviz/panel/pull/9415">#9415</a>)</li>
+<li>Keep <code>pn.cache(per_session=True)</code> results from outliving their session and stop lookups started before <code>.clear()</code> from writing stale entries back (<a href="https://github.com/holoviz/panel/pull/9413">#9413</a>)</li>
+<li>Make OAuth active-user tracking thread-safe with <code>--num-loops</code> and share one token refresh between concurrent requests (<a href="https://github.com/holoviz/panel/pull/9427">#9427</a>)</li>
+<li>Disconnect removed <code>Tabs</code> models and give each theme its own stylesheet cache (<a href="https://github.com/holoviz/panel/pull/9422">#9422</a>)</li>
+</ul>
+</section>
+<section id="server-and-authentication" class="level4">
+<h4 class="anchored" data-anchor-id="server-and-authentication">Server and authentication</h4>
+<ul>
+<li>When a reverse proxy remaps an app, enable both <code>--use-xheaders</code> and <code>--use-forwarded-uri</code> to use the original path in <code>X-Forwarded-Uri</code> for login redirects. With <code>PanelASGI</code>, set <code>use_xheaders=True</code> and <code>use_forwarded_uri=True</code>. Configure the proxy to overwrite or clear this header on every route (<a href="https://github.com/holoviz/panel/pull/9338">#9338</a>)</li>
+<li>Route HTTP and WebSocket requests for a sticky session to the same worker, even when <code>pull_session()</code> opens the session first. Read the <code>panel_worker</code> cookie with Tornado’s parser so unrelated cookies cannot hide it, and keep a session’s route until the last app using its ID releases it (<a href="https://github.com/holoviz/panel/pull/9364">#9364</a>, <a href="https://github.com/holoviz/panel/pull/9425">#9425</a>)</li>
+<li>Send <code>ETag</code> and <code>Last-Modified</code> for ASGI static and component resources so conditional requests return <code>304</code>. Only URLs with <code>?v=</code> or an exact package version in the path get a long cache lifetime (<a href="https://github.com/holoviz/panel/pull/9391">#9391</a>)</li>
+<li>Serve static files of a directory app at <code>/</code> with <code>subpaths=True</code> on ASGI and keep the trailing slash so <code>/p/sales/</code> resolves relative resources like <code>/p/sales</code> (<a href="https://github.com/holoviz/panel/pull/9424">#9424</a>)</li>
+<li>Keep Panel’s <code>Location</code>, the URL and the browser history in sync: Back returns to the previous page after corrections and redirects, reloads no longer add duplicate history entries and links keep named selector values, arrays and bracketed IPv6 hosts (<a href="https://github.com/holoviz/panel/pull/9416">#9416</a>)</li>
+<li>Keep float-like query values such as <code>nan</code>, <code>inf</code>, <code>1_000</code> and <code>' 1 '</code> as strings in <code>parse_query</code>. Thanks to <span class="citation" data-cites="ankit-sahoo-10">@ankit-sahoo-10</span> (<a href="https://github.com/holoviz/panel/pull/9441">#9441</a>)</li>
+<li>Restore notebook run globals, <code>show</code> and <code>MPLBACKEND</code> when overlapping runs exit and apply a notebook’s saved cell order once (<a href="https://github.com/holoviz/panel/pull/9426">#9426</a>)</li>
+<li>Keep Bokeh data callbacks working in Panel notebooks after <code>pn.io.push_notebook</code>. Thanks to <span class="citation" data-cites="khushalx">@khushalx</span> (<a href="https://github.com/holoviz/panel/pull/9408">#9408</a>)</li>
+<li>Wait for the initial <code>BrowserInfo</code> values and URL fragment before running <code>pn.state.onload</code> callbacks (<a href="https://github.com/holoviz/panel/pull/9365">#9365</a>)</li>
+<li>Restore empty text fields from the URL on Back, Forward and reload, and keep the initial query string from overwriting changes made in <code>onload</code> (<a href="https://github.com/holoviz/panel/pull/9361">#9361</a>, <a href="https://github.com/holoviz/panel/pull/9370">#9370</a>)</li>
+<li>Finish closing sockets before a threaded server shuts down its event loop (<a href="https://github.com/holoviz/panel/pull/9371">#9371</a>)</li>
+<li>Stop refreshing OAuth tokens when the user’s last session ends, even after WebSocket reconnects (<a href="https://github.com/holoviz/panel/pull/9217">#9217</a>)</li>
+<li>Load resources relative to the original page after navigation and on URLs ending in a slash (<a href="https://github.com/holoviz/panel/pull/9209">#9209</a>, <a href="https://github.com/holoviz/panel/pull/9317">#9317</a>)</li>
+<li>Preserve index page titles and links when the URL has a prefix or query string (<a href="https://github.com/holoviz/panel/pull/9312">#9312</a>)</li>
+<li>Match start and end counters in periodic callback logs and handle missing entries in the admin timeline (<a href="https://github.com/holoviz/panel/pull/9291">#9291</a>)</li>
+<li>Handle a missing kernel spec manager in Jupyter preview (<a href="https://github.com/holoviz/panel/commit/0d4bebf4ae413cd3feea9ff1b6ea2609f4fe0f1d">0d4bebf</a>)</li>
+<li>Avoid the deprecated <code>datetime.utcnow()</code> when checking token expiry (<a href="https://github.com/holoviz/panel/pull/9205">#9205</a>)</li>
+</ul>
+</section>
+<section id="tables-and-widgets" class="level4">
+<h4 class="anchored" data-anchor-id="tables-and-widgets">Tables and widgets</h4>
+<ul>
+<li>Apply <code>Tabulator.add_filter()</code> to index levels, stop watching filters when removed and leave masks returned by custom filters intact. Keep fractional filter values on integer columns and interpret <code>'false'</code> correctly on boolean columns (<a href="https://github.com/holoviz/panel/pull/9199">#9199</a>, <a href="https://github.com/holoviz/panel/pull/9227">#9227</a>, <a href="https://github.com/holoviz/panel/pull/9274">#9274</a>, <a href="https://github.com/holoviz/panel/pull/9257">#9257</a>)</li>
+<li>Return the same rows for <code>Tabulator</code> header filters in pandas, Polars and PyArrow, ignore null entries in numeric and boolean list filters and show the last available page when a remote page disappears (<a href="https://github.com/holoviz/panel/pull/9420">#9420</a>)</li>
+<li>Accept <code>datetime.date</code>, <code>datetime.datetime</code> and <code>pd.Timestamp</code> as <code>Tabulator</code> filter values, including date ranges from a <code>DateRangePicker</code>. Thanks to <span class="citation" data-cites="mehzaayesh-alt">@mehzaayesh-alt</span> (<a href="https://github.com/holoviz/panel/pull/9308">#9308</a>)</li>
+<li>Keep earlier rows selected in a remotely paginated <code>Tabulator</code> until the integer <code>selectable</code> limit is reached. Thanks to <span class="citation" data-cites="SRIVISHNU-SNS">@SRIVISHNU-SNS</span> (<a href="https://github.com/holoviz/panel/pull/9386">#9386</a>)</li>
+<li>Sort the <code>colors</code> thresholds of <code>Number</code> and <code>Dial</code> before picking a color so their order no longer matters. Thanks to <span class="citation" data-cites="MohamedO6">@MohamedO6</span> (<a href="https://github.com/holoviz/panel/pull/9395">#9395</a>)</li>
+<li>Stop <code>Tqdm</code> from leaving a file open on every call and keep a <code>file</code> passed by the user. Thanks to <span class="citation" data-cites="ruchiwange">@ruchiwange</span> (<a href="https://github.com/holoviz/panel/pull/9445">#9445</a>)</li>
+<li>Show mixed-type hierarchical index labels as text and apply pandas <code>Styler</code> cell styles to hierarchical <code>Tabulator</code> rows (<a href="https://github.com/holoviz/panel/pull/9284">#9284</a>, <a href="https://github.com/holoviz/panel/pull/9279">#9279</a>)</li>
+<li>Keep <code>Tabulator</code> design stylesheets when switching themes, redraw on <code>theme_classes</code> changes and let panel-material-ui 0.18 supply its own table styles (<a href="https://github.com/holoviz/panel/pull/9232">#9232</a>, <a href="https://github.com/holoviz/panel/pull/9233">#9233</a>, <a href="https://github.com/holoviz/panel/pull/9241">#9241</a>)</li>
+<li>Apply data and configuration changes made while <code>Perspective</code> loads and free the new table if the view is removed during a reload (<a href="https://github.com/holoviz/panel/pull/9277">#9277</a>, <a href="https://github.com/holoviz/panel/pull/9271">#9271</a>)</li>
+<li>Avoid duplicating rows when replacing <code>Perspective.object</code> (<a href="https://github.com/holoviz/panel/pull/9370">#9370</a>)</li>
+<li>Keep <code>Perspective.stream()</code> from adding an <code>index</code> column to the pandas DataFrame in <code>object</code>. Start the index at zero for an empty DataFrame and honour <code>rollover</code> and <code>reset_index</code> when streaming a dictionary (<a href="https://github.com/holoviz/panel/pull/9218">#9218</a>)</li>
+<li>Apply <code>rollover</code> when streaming scalar dictionaries and Series to <code>Perspective</code>, and tie queued updates and event listeners to the viewer that created them so a failed schema change restores the previous table (<a href="https://github.com/holoviz/panel/pull/9421">#9421</a>)</li>
+<li>Validate a <code>DatetimeRangePicker</code> selection against the new bounds when both change together, and respect explicit input heights in the Material and Fast designs (<a href="https://github.com/holoviz/panel/pull/9215">#9215</a>, <a href="https://github.com/holoviz/panel/pull/9280">#9280</a>)</li>
+<li>Accept <code>pn.ui.Row</code> and <code>pn.ui.Column</code> as the <code>layout</code> of a <code>NestedSelect</code> (<a href="https://github.com/holoviz/panel/pull/9336">#9336</a>)</li>
+<li>Make the <code>Tqdm</code> progress bar respect its initial value and maximum and follow the session’s design and theme (<a href="https://github.com/holoviz/panel/pull/9331">#9331</a>, <a href="https://github.com/holoviz/panel/pull/9253">#9253</a>)</li>
+<li>Let <code>Debugger</code> filter log records when used directly in a template without a parent layout (<a href="https://github.com/holoviz/panel/pull/9318">#9318</a>)</li>
+</ul>
+</section>
+<section id="panes-layouts-and-templates" class="level4">
+<h4 class="anchored" data-anchor-id="panes-layouts-and-templates">Panes, layouts and templates</h4>
+<ul>
+<li>Preserve callbacks on Bokeh models moved between layouts and update shared plot ranges when a hidden tab becomes visible (<a href="https://github.com/holoviz/panel/pull/9192">#9192</a>, <a href="https://github.com/holoviz/panel/pull/9266">#9266</a>)</li>
+<li>Draw interactive Matplotlib plots at the browser’s device pixel ratio and redraw container-sized Vega charts when their parent resizes in the same frame (<a href="https://github.com/holoviz/panel/pull/9309">#9309</a>, <a href="https://github.com/holoviz/panel/pull/9283">#9283</a>)</li>
+<li>Keep <code>DeckGL</code> layers paired with the right data sources and show a message when WebGL is unavailable (<a href="https://github.com/holoviz/panel/pull/9200">#9200</a>, <a href="https://github.com/holoviz/panel/pull/9161">#9161</a>)</li>
+<li>Render pandas Series in the <code>HTML</code> pane and honour <code>justify</code> for column headings in the <code>DataFrame</code> pane (<a href="https://github.com/holoviz/panel/pull/9116">#9116</a>, <a href="https://github.com/holoviz/panel/pull/9206">#9206</a>)</li>
+<li>Prevent bound functions and <code>interact</code> from overwriting panes returned explicitly or through <code>__panel__</code> (<a href="https://github.com/holoviz/panel/pull/9327">#9327</a>, <a href="https://github.com/holoviz/panel/pull/9358">#9358</a>)</li>
+<li>Release dependency watchers when bound panes are garbage collected and stop watching a nested input when its observed owner is cleared (<a href="https://github.com/holoviz/panel/pull/9324">#9324</a>, <a href="https://github.com/holoviz/panel/pull/9418">#9418</a>)</li>
+<li>Mount replacement React children before the browser paints, yield between nested mounts and apply child changes received during rendering. Discard views that finish building after their parent is removed (<a href="https://github.com/holoviz/panel/pull/9314">#9314</a>, <a href="https://github.com/holoviz/panel/pull/9322">#9322</a>, <a href="https://github.com/holoviz/panel/pull/9281">#9281</a>, <a href="https://github.com/holoviz/panel/pull/9333">#9333</a>)</li>
+<li>Keep the other entries in an import map when one specifier conflicts, and resolve stylesheets inherited from a parent design’s modifiers (<a href="https://github.com/holoviz/panel/pull/9290">#9290</a>, <a href="https://github.com/holoviz/panel/pull/9304">#9304</a>)</li>
+<li>Select the notification area for each session’s design, keep it from taking up layout space in stretch mode and release built-in and Material notification views when the session expires (<a href="https://github.com/holoviz/panel/pull/9204">#9204</a>, <a href="https://github.com/holoviz/panel/pull/9258">#9258</a>, <a href="https://github.com/holoviz/panel/pull/9223">#9223</a>, <a href="https://github.com/holoviz/panel/pull/9325">#9325</a>)</li>
+<li>Respect <code>WidgetBox(horizontal=True)</code>, size the main area of <code>MaterialTemplate</code> correctly and draw the <code>Pipeline</code> progress diagram on a transparent background (<a href="https://github.com/holoviz/panel/pull/9276">#9276</a>, <a href="https://github.com/holoviz/panel/pull/9278">#9278</a>, <a href="https://github.com/holoviz/panel/pull/9297">#9297</a>)</li>
+<li>Keep unsent <code>ChatFeed</code> messages when one is invalid or a post-hook raises, send once on Enter after the input controls are rebuilt and render captions on queued uploads (<a href="https://github.com/holoviz/panel/pull/9419">#9419</a>)</li>
+<li>Stop treating <code>ReactiveHTML</code> children as references and match <code>loading</code> exactly rather than as a substring when collecting linkable parameters. Thanks to <span class="citation" data-cites="SRIVISHNU-SNS">@SRIVISHNU-SNS</span> and <span class="citation" data-cites="seagrady22">@seagrady22</span> (<a href="https://github.com/holoviz/panel/pull/9409">#9409</a>, <a href="https://github.com/holoviz/panel/pull/9392">#9392</a>)</li>
+<li>Stop <code>stream_to</code> from looping forever when a chat message ends in two or more images, and raise a <code>ValueError</code> when a message has nothing to stream text into. Thanks to <span class="citation" data-cites="sparshk13">@sparshk13</span> (<a href="https://github.com/holoviz/panel/pull/9446">#9446</a>)</li>
+<li>Open links in the <code>JSON</code> pane in a new tab so following one cannot disconnect the app in Firefox (<a href="https://github.com/holoviz/panel/pull/9435">#9435</a>)</li>
+<li>Revoke obsolete Blob URLs in the native <code>PDF</code> pane when the page changes, the pane is cleared or it is removed (<a href="https://github.com/holoviz/panel/pull/9403">#9403</a>)</li>
+<li>Reject empty slices with an omitted start in <code>GridSpec</code>, keep a pane’s inline SVG in the encoding that passed validation and skip destroyed documents when preprocessing (<a href="https://github.com/holoviz/panel/pull/9418">#9418</a>)</li>
+</ul>
+</section>
+</section>
+<section id="compatibility" class="level3">
+<h3 class="anchored" data-anchor-id="compatibility">⚙️ Compatibility</h3>
+<ul>
+<li>Raise the minimum Param version from 2.1 to 2.5 for <code>param.DataFrameLike</code> and support <code>panel-material-ui&gt;=0.16.6,&lt;0.19</code> (<a href="https://github.com/holoviz/panel/pull/9216">#9216</a>, <a href="https://github.com/holoviz/panel/pull/9211">#9211</a>)</li>
+<li>Allow Bokeh 3.11 (<code>bokeh &gt;=3.10.0,&lt;3.12.0</code>)</li>
+<li>Update Tabulator to 6.7.1 and Perspective to 5.12.0 (<a href="https://github.com/holoviz/panel/pull/9235">#9235</a>, <a href="https://github.com/holoviz/panel/pull/9251">#9251</a>)</li>
+<li>Update DOMPurify to 3.5.1 (<a href="https://github.com/holoviz/panel/pull/9220">#9220</a>)</li>
+<li>Update <code>ws</code> in the JupyterLite build (<a href="https://github.com/holoviz/panel/pull/9213">#9213</a>)</li>
+<li>Update <code>cross-spawn</code> in Panel’s development dependencies (<a href="https://github.com/holoviz/panel/pull/9203">#9203</a>)</li>
+<li>Update Vite on the homepage (<a href="https://github.com/holoviz/panel/pull/9346">#9346</a>)</li>
+</ul>
+</section>
+<section id="documentation" class="level3">
+<h3 class="anchored" data-anchor-id="documentation">📚 Documentation</h3>
+<ul>
+<li>Show <code>pn.ui</code> examples in the main reference gallery and link to the classic notebooks. Include custom components, extensions and the missing VTK, Folium and WebP pages, and support examples that import helpers from panel-material-ui submodules (<a href="https://github.com/holoviz/panel/pull/9334">#9334</a>, <a href="https://github.com/holoviz/panel/pull/9248">#9248</a>, <a href="https://github.com/holoviz/panel/pull/9286">#9286</a>, <a href="https://github.com/holoviz/panel/pull/9296">#9296</a>, <a href="https://github.com/holoviz/panel/pull/9243">#9243</a>)</li>
+<li>Add a guide to multi-page apps with URL routing and tutorials on authentication and deployment. Fix the tutorial apps and test them against the examples in the docs (<a href="https://github.com/holoviz/panel/pull/9249">#9249</a>, <a href="https://github.com/holoviz/panel/pull/9247">#9247</a>, <a href="https://github.com/holoviz/panel/pull/9237">#9237</a>)</li>
+<li>Place the <code>DynamicMap</code> controls below the plots in the introductory HoloViews examples and use <code>widget_box</code> to access the controls in the custom layouts (<a href="https://github.com/holoviz/panel/pull/9368">#9368</a>, <a href="https://github.com/holoviz/panel/pull/9372">#9372</a>)</li>
+<li>Show bundled library versions in the <code>LaTeX</code> and <code>VTKVolume</code> references, use <code>label</code> instead of the deprecated <code>name</code> in the reference notebooks, explain how <code>pn.bind</code> and <code>pn.depends</code> handle fixed arguments, call <code>button.controls()</code> in the <code>Button</code> example and document how startup errors appear. Thanks to <span class="citation" data-cites="SilentVotarry">@SilentVotarry</span>, <span class="citation" data-cites="ruchiwange">@ruchiwange</span>, <span class="citation" data-cites="LearnerX16">@LearnerX16</span> and <span class="citation" data-cites="Krish260653">@Krish260653</span> (<a href="https://github.com/holoviz/panel/pull/9310">#9310</a>, <a href="https://github.com/holoviz/panel/pull/9437">#9437</a>, <a href="https://github.com/holoviz/panel/pull/9178">#9178</a>, <a href="https://github.com/holoviz/panel/pull/9405">#9405</a>, <a href="https://github.com/holoviz/panel/pull/9410">#9410</a>)</li>
+<li>Document <code>show_value</code> in the slider references and fix links in the README and the WebSocket configuration guide (<a href="https://github.com/holoviz/panel/pull/9181">#9181</a>, <a href="https://github.com/holoviz/panel/pull/9289">#9289</a>, <a href="https://github.com/holoviz/panel/pull/9239">#9239</a>)</li>
+</ul>
+</section>
+<section id="testing" class="level3">
+<h3 class="anchored" data-anchor-id="testing">🧪 Testing</h3>
+<ul>
+<li>Wait for Perspective configuration updates, reduce the data sent in Plotly update tests and accept the DeckGL fallback on browsers without WebGL. Release temporary pane subclasses after URL sync tests (<a href="https://github.com/holoviz/panel/pull/9259">#9259</a>, <a href="https://github.com/holoviz/panel/pull/9272">#9272</a>, <a href="https://github.com/holoviz/panel/pull/9263">#9263</a>, <a href="https://github.com/holoviz/panel/pull/9219">#9219</a>, <a href="https://github.com/holoviz/panel/pull/9299">#9299</a>)</li>
+<li>Bound the shutdown time for threaded FastAPI test servers and return booleans from UI test wait callbacks (<a href="https://github.com/holoviz/panel/pull/9340">#9340</a>, <a href="https://github.com/holoviz/panel/pull/9337">#9337</a>)</li>
+</ul>
+<p>You can find the <a href="https://github.com/holoviz-dev/blog/tree/main/posts/panel_release_1.12/examples">example apps and screenshot script</a> alongside this post.</p>
+
+
+</section>
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/blog\.holoviz\.org");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© Copyright 2023 Holoviz contributors</p>
+<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/holoviz-dev/blog/edit/main/posts/panel_release_1.12/index.md" class="toc-action"><i class="bi bi-github"></i>Edit this page</a></li><li><a href="https://github.com/holoviz-dev/blog/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
