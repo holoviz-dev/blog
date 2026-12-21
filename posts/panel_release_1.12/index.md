@@ -21,7 +21,7 @@ We are happy to announce Panel 1.12.0 and [panel-material-ui](https://panel-mate
 
 We've also changed how Panel routes sessions when you run multiple server processes, and fixed cases where two callbacks running at once could interfere with each other. In a chat app, you can now queue follow-up questions while the first answer is still streaming.
 
-Many thanks to @philippjfr, @hoxbro, @Adithya6721, @AaryanRS, @chetansoni1569, @chiruu12, @JoeyTan21, @TheoMathurin and @Web4everyone32, and a special welcome to our first-time Panel contributors 🎉 @abdullahbukhari006, @ankit-sahoo-10, @dineshjingar2001, @Evaloric-ZA, @FrustratedBoy420, @goul4rt, @khushalx, @Krish260653, @LearnerX16, @MahnoorAhmed999, @manavredhu, @mehzaayesh-alt, @MohamedO6, @riturajthakur1, @ruchiwange, @seagrady22, @SilentVotarry, @SRIVISHNU-SNS, @varun1006, @Vishaltripathi1603 and @wonderg. Thanks also to @philippjfr, @YashAnand69 and @prabhushreyas for their contributions to panel-material-ui 0.18.
+Many thanks to @philippjfr, @hoxbro, @Adithya6721, @AaryanRS, @chetansoni1569, @chiruu12, @JoeyTan21, @TheoMathurin and @Web4everyone32, and a special welcome to our first-time Panel contributors 🎉 @abdullahbukhari006, @ankit-sahoo-10, @dineshjingar2001, @Evaloric-ZA, @FrustratedBoy420, @goul4rt, @khushalx, @Krish260653, @LearnerX16, @MahnoorAhmed999, @manavredhu, @mehzaayesh-alt, @MohamedO6, @riturajthakur1, @ruchiwange, @seagrady22, @SilentVotarry, @sparshk13, @SRIVISHNU-SNS, @varun1006, @Vishaltripathi1603 and @wonderg. Thanks also to @philippjfr, @YashAnand69 and @prabhushreyas for their contributions to panel-material-ui 0.18.
 
 <!-- TODO(Philipp): recheck both contributor lists against the final release notes. -->
 
